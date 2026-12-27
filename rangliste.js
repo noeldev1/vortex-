@@ -1,4 +1,3 @@
-/
 // ==========================================
 // NACHTFAHRT – ONLINE RANGLISTE
 // Supabase Verbindung
