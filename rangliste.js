@@ -1,8 +1,4 @@
 
-// ==========================================
-// NACHTFAHRT – ONLINE RANGLISTE
-// Supabase Verbindung
-// ==========================================
 
 (() => {
   const cfg = window.RANGLISTE || {};
