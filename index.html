@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>Nachtfahrt</title>
-<meta name="claude:search" content="Nachtfahrt ist ein Rennspiel im Browser mit 3D-Grafik und Blick von hinten. Man steuert ein Auto frei mit Gas, Bremse und Lenkung über eine kurvige Rennstrecke und fährt Runden auf Bestzeit. Zeitfahren mit Tastatur oder Touch-Tasten.">
+<title>Lapblitz</title>
+<meta name="claude:search" content="Lapblitz ist ein Rennspiel im Browser mit 3D-Grafik und Blick von hinten. Man steuert ein Auto frei mit Gas, Bremse und Lenkung über eine kurvige Rennstrecke und fährt Runden auf Bestzeit. Zeitfahren mit Tastatur oder Touch-Tasten.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9eef5;--card:#fff;--fg:#17233b;--dim:#5d6b85}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#1b2740;--fg:#eef3ff;--dim:#9dabc8}}
@@ -235,18 +235,18 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Nachtfahrt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lapblitz">
 <script src="config.js"></script><script src="rangliste.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </head>
 <body>
 <div id="menu">
 <p id="geld" class="k" style="position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:auto;margin:0;font-size:16px;color:var(--fg)"></p>
-<h1 style="margin-top:40px" aria-label="Nachtfahrt"><svg viewBox="0 0 320 130" width="100%" style="max-height:150px">
+<h1 style="margin-top:40px" aria-label="Lapblitz"><svg viewBox="0 0 320 130" width="100%" style="max-height:150px">
 <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient></defs>
 <circle cx="160" cy="52" r="46" fill="url(#lg)"/><path d="M110 55h100M110 66h100M110 76h100" stroke="#241a3d" stroke-width="4"/>
 <path d="M60 130L148 82h24l88 48z" fill="#241a3d"/><path d="M160 88v8m0 8v10m0 8v8" stroke="#ffe27a" stroke-width="4"/>
-<text x="160" y="84" text-anchor="middle" font-size="62" textLength="300" lengthAdjust="spacingAndGlyphs" font-style="italic" fill="#fff" stroke="#241a3d" stroke-width="8" paint-order="stroke">NACHTFAHRT</text></svg></h1>
+<text x="160" y="84" text-anchor="middle" font-size="62" textLength="270" lengthAdjust="spacingAndGlyphs" font-style="italic" fill="#fff" stroke="#241a3d" stroke-width="8" paint-order="stroke">LAPBLITZ</text></svg></h1>
 <p id="aktuell" class="k" style="font-size:18px;color:var(--fg)"></p>
 <button id="los" data-t="go"></button>
 <div id="kacheln"><button id="laden" data-t="shopbtn"></button><button id="auf" data-t="garage"></button><button id="rauf" data-t="rankbtn"></button><button id="sauf" data-t="tracks"></button></div>
