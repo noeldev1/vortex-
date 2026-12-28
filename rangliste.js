@@ -65,7 +65,7 @@
   async function welt(){
    wl.textContent='Lädt …';
    try{const z=await rpc('weltrangliste');wl.textContent=z.length?'':'Noch keine Punkte.';
-    z.forEach((r,i)=>{const d=document.createElement('div'),n=document.createElement('span'),p=document.createElement('b');n.textContent=(i+1)+'. '+flag(r.land)+' '+r.name+(r.gold+r.silber+r.bronze?'  (Gold '+r.gold+', Silber '+r.silber+', Bronze '+r.bronze+')':'');p.textContent=r.punkte+' Punkte';d.append(n,p);wl.append(d)});
+    z.forEach((r,i)=>{const d=document.createElement('div'),n=document.createElement('span'),p=document.createElement('b');n.append((i+1)+'. ',flagge(r.land),' '+r.name+(r.gold+r.silber+r.bronze?'  (Gold '+r.gold+', Silber '+r.silber+', Bronze '+r.bronze+')':''));p.textContent=r.punkte+' Punkte';d.append(n,p);wl.append(d)});
    }catch(e){wl.textContent=e.message}
   }
   const knoepfe=[['woche','Diese Woche',0],['alt','Alte Strecken',3],['welt','Weltrangliste',-1]].map(([m,text,erste])=>{

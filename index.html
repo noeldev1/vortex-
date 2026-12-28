@@ -392,7 +392,7 @@ function step(dt){
  const rate=(!want||want*car.st<0?8:4.5)*dt;
  car.st+=Math.max(-rate,Math.min(rate,want-car.st));
  // Asphalt lenkt etwas direkter, bei hohem Tempo wird es ruhiger
- const lenkung=2.5*(B===BODEN.asphalt&&!grass?1.1:1)/(1+Math.max(0,Math.abs(car.v)-180)/700);
+ const lenkung=2.5*(grass?1:B===BODEN.asphalt?1.32:[BODEN.schnee,BODEN.sand,BODEN.schotter].includes(B)?1.1:1)/(1+Math.max(0,Math.abs(car.v)-180)/700);
  car.a+=car.st*lenkung*dt*Math.max(-1,Math.min(1,car.v/90));
  if(boost>0&&!done)boost-=dt;
  // Wenig Haftung: das Auto rutscht der Lenkung hinterher
@@ -588,7 +588,7 @@ function canyon(){
 }
 function bergpass(){
  const fels=(o,y,n)=>i=>[o<0?o-zacke(i,n)*18:o,y+zacke(i,n+7)*Math.abs(y)*.25];
- gelaende([i=>[-W/2-70,0],i=>[W/2+55,0]],'#e9ecfa');
+ ribbon(0,N-1,-W/2-70,-.6,W/2+55,-.6,'#e9ecfa');
  // links die Bergflanke mit Schneekappen
  const l=[fels(-W/2-42,0,1),fels(-W/2-60,70,2),fels(-W/2-85,82,3),fels(-W/2-130,190,4),fels(-W/2-260,210,5)];
  ['#5d6480','#e9ecfa','#737a96','#f4f6ff'].forEach((f,k)=>gelaende([l[k],l[k+1]],f));
@@ -607,8 +607,9 @@ function redwood(){
  // Flüsse mit Holzbrücken: die Brücke liegt flach auf der Fahrbahn
  for(const f of BRUECKEN){
   const i=Math.round(f*N),p=T[i],w=Math.atan2(T[i+1][1]-T[i-1][1],T[i+1][0]-T[i-1][0]),tx=Math.cos(w),tz=Math.sin(w),P=[];
-  const ecke=(o,l)=>[p[0]-tz*o+tx*l,.12,p[1]+tx*o+tz*l];
-  for(let o=-330;o<330;o+=15)for(const e of[ecke(o,-42),ecke(o+15,-42),ecke(o,42),ecke(o+15,-42),ecke(o+15,42),ecke(o,42)])P.push(...e);
+  const wasser=(o0,o1)=>{for(let l=-42;l<42;l+=21)for(const e of[ecke(o0,l),ecke(o1,l),ecke(o0,l+21),ecke(o1,l),ecke(o1,l+21),ecke(o0,l+21)])P.push(...e)};
+  const ecke=(o,l)=>[p[0]-tz*o+tx*l,-.35,p[1]+tx*o+tz*l];
+  for(let o=-330;o<330;o+=15)if(Math.abs(o)<W/2+40||T.every((t,j)=>Math.abs(j-i)<20||Math.hypot(t[0]-(p[0]-tz*(o+7)),t[1]-(p[1]+tx*(o+7)))>W/2+55))wasser(o,o+15);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();add(g,'#3f9fd6',0,0,0);
   for(let k=i-6;k<i+6;k++)ribbon(k,k+1,-W/2-4,.55,W/2+4,.55,k%2?'#a9774a':'#8d5e37');
   for(const v of[-1,1]){
@@ -667,7 +668,7 @@ if(pfosten.length)viele(new THREE.BoxGeometry(3,15,3),pfosten);
 // Schneewehen bzw. Böschungen hinter dem Zaun
 for(const v of nr?[]:[-1,1]){const f=['#86c25a','#e8b56f','#e9ecfa'][nr],a=v*(W/2+40),b=v*(W/2+62),c=v*(W/2+92);ribbon(0,N-1,a,0,b,11,f);ribbon(0,N-1,b,11,c,0,f)}
 // Grasbüschel
-const gruen=[];if(nr!==1)for(let i=0;i<N;i++)for(let k=0;k<4;k++){const q=side(i,(k%2?1:-1)*(W/2+20+(i*17+k*29)%45));gruen.push([q[0]+(k*7)%11,3,q[1],nr?'#8a9a6a':'#4f9a3a'])}
+const gruen=[];if(!nr)for(let i=0;i<N;i++)for(let k=0;k<4;k++){const q=side(i,(k%2?1:-1)*(W/2+20+(i*17+k*29)%45));gruen.push([q[0]+(k*7)%11,3,q[1],nr?'#8a9a6a':'#4f9a3a'])}
 if(gruen.length)viele(new THREE.ConeGeometry(1.6,8,4),gruen);
 for(let i=12;i<N;i+=14){
  const q=side(i,(i/14%2<1?1:-1)*(W/2+34));
@@ -848,6 +849,20 @@ const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=
 let L=TXT.de,db=null,uid=null,rows=null,offline=false;
 const LANDS=['DE','AT','CH','FR','IT','ES','GB','US','NL','BE','PL','TR','FI','SE','JP','BR'];
 const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(z=>127397+z.charCodeAt(0))):'';
+// Flaggen als kleine Bilder (Windows zeigt bei Flaggen-Emojis nur das Länderkürzel)
+const flagge=c=>{
+ const r=(f,x,y,w,h)=>`<path fill="${f}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`,quer=(...f)=>f.map((k,i)=>r(k,0,i*16/f.length,24,16/f.length)).join(''),hoch=(...f)=>f.map((k,i)=>r(k,i*8,0,8,16)).join(''),
+ kreuz=(g,f,x,d)=>r(g,0,0,24,16)+r(f,x,0,d,16)+r(f,0,8-d/2,24,d);
+ const bild={DE:quer('#000','#d00','#ffce00'),AT:quer('#c8102e','#fff','#c8102e'),CH:r('#d52b1e',0,0,24,16)+r('#fff',10.5,3,3,10)+r('#fff',7,6.5,10,3),
+  FR:hoch('#0055a4','#fff','#ef4135'),IT:hoch('#009246','#fff','#ce2b37'),ES:quer('#aa151b','#f1bf00','#f1bf00','#aa151b'),
+  GB:r('#012169',0,0,24,16)+'<path stroke="#fff" stroke-width="3" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.2" d="M0 0l24 16M24 0L0 16"/>'+r('#fff',9.5,0,5,16)+r('#fff',0,5.5,24,5)+r('#c8102e',10.5,0,3,16)+r('#c8102e',0,6.5,24,3),
+  US:quer('#b22234','#fff','#b22234','#fff','#b22234','#fff','#b22234')+r('#3c3b6e',0,0,11,8.6),NL:quer('#ae1c28','#fff','#21468b'),BE:hoch('#000','#fdda24','#ef3340'),PL:quer('#fff','#dc143c'),
+  TR:r('#e30a17',0,0,24,16)+'<circle cx="9" cy="8" r="4" fill="#fff"/><circle cx="10.2" cy="8" r="3.2" fill="#e30a17"/><circle cx="15" cy="8" r="1.6" fill="#fff"/>',
+  FI:kreuz('#fff','#003580',7,3.5),SE:kreuz('#006aa7','#fecc00',7,3),JP:r('#fff',0,0,24,16)+'<circle cx="12" cy="8" r="4.8" fill="#bc002d"/>',
+  BR:r('#009c3b',0,0,24,16)+'<path fill="#ffdf00" d="M12 2l10 6-10 6L2 8z"/><circle cx="12" cy="8" r="3.3" fill="#002776"/>'}[c];
+ if(!bild)return'';
+ return Object.assign(new Image(24,16),{alt:c,src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16">${bild}</svg>`),style:'vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px #0004'});
+};
 const paint=[];auto.traverse(o=>{if(o.material&&o.material.color.getHexString()==='1668d6')paint.push(o)});
 // Autos: Name, Farbe, Karte aus der Auto-Kiste, Tempo, Zug, Grip, Form [Länge,Höhe,Breite]
 const AUTOS=[['Blitz','#1668d6',null,1,1,1,[1,1,1]],['Moos','#1f9d57',10,1,1,1.3,[.95,1.22,1.1]],['Glut','#d62f2f',11,1.08,1,1,[1.08,.86,1]],['Sonne','#f0b000',12,1,1.2,1,[1.14,1,1.08]],['Nacht','#2b2d42',13,1.1,1.1,1.1,[1.1,.74,1.12]],['Regenbogen','#ff2d95',14,1.15,1.15,1.15,[1.12,.82,1.1]]];
@@ -1092,7 +1107,7 @@ let tab=kurs;const tabellen=[];
 function ranking(){
  rows=tabellen[tab];$('liste').textContent='';
  $('status').textContent=offline?L.off:!rows?L.load:rows.length?'':L.empty;
- for(const r of rows||[]){const li=document.createElement('li');li.textContent=flag(r.land)+' '+String(r.name||L.driver).slice(0,16)+': '+fmt(Number(r.zeit));$('liste').append(li)}
+ for(const r of rows||[]){const li=document.createElement('li');li.append(flagge(r.land),' '+String(r.name||L.driver).slice(0,16)+': '+fmt(Number(r.zeit)));$('liste').append(li)}
 }
 function auswahl(){
  $('aktuell').textContent=L.strecke+': '+STRECKEN[kurs].icon+' '+(STRECKEN[kurs].n||L.namen[nr]);
