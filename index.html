@@ -1543,7 +1543,7 @@ for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListe
  function bauSchatten(){
   for(const g of G){
    if(g.auto)S.remove(g.auto);g.auto=auto.clone();
-   g.auto.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;o.material=new THREE.MeshBasicMaterial({color:g.farbe,transparent:true,opacity:.3,depthWrite:false})});S.add(g.auto);
+   g.auto.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;o.material=new THREE.MeshBasicMaterial({color:g.farbe,transparent:true,opacity:.42,depthWrite:false,fog:false})});S.add(g.auto);
   }
  }
  setInterval(holen,60000);
@@ -1562,7 +1562,7 @@ for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListe
    if(!G[0].daten||lastLap<G[0].daten.zeit){setze(0,fahrt);merke('geist_'+liste,JSON.stringify(fahrt))}
   }
   G.forEach((g,i)=>{
-   const d=g.daten;let an=g.an&&going&&!!d;
+   const d=g.daten;let an=g.an&&!!d;
    // Bist du selbst Weltrekord, reicht ein Schatten
    if(i&&an&&G[0].an&&G[0].daten&&G[0].daten.zeit===d.zeit)an=false;
    g.auto.visible=an;if(g.tag)g.tag.visible=an;if(!an)return;
@@ -1570,7 +1570,6 @@ for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListe
    const x=p[0]+(q[0]-p[0])*f,z=p[1]+(q[1]-p[1])*f,a=(p[2]+(q[2]-p[2])*f)/100;
    g.auto.position.set(x,hoehe(z),z);g.auto.rotation.set(0,-a,Math.atan(steigung(z)*Math.sin(a)),'YZX');
    g.tag.position.set(x,hoehe(z)+34+i*11,z);
-   if(Math.hypot(x-car.x,z-car.y)<25){g.auto.visible=false;g.tag.visible=false}
   });
  })();
 })();
