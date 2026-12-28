@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Nachtfahrt</title>
 <meta name="claude:search" content="Nachtfahrt ist ein Rennspiel im Browser mit 3D-Grafik und Blick von hinten. Man steuert ein Auto frei mit Gas, Bremse und Lenkung über eine kurvige Rennstrecke und fährt Runden auf Bestzeit. Zeitfahren mit Tastatur oder Touch-Tasten.">
 <style>
@@ -295,10 +295,24 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 <script>
 const $=id=>document.getElementById(id);
 const STRECKEN=[
- {icon:'🌲',P:[[0,0],[0,-350],[-250,-650],[-100,-950],[300,-1100],[350,-1450],[0,-1650],[-350,-1900],[-300,-2300],[100,-2450],[500,-2700],[400,-3100],[0,-3250],[-150,-3600],[200,-3900],[500,-4200],[300,-4600],[0,-4850],[0,-5300]],W:[[.18,.26],[.5,.58],[.75,.83]],Z:[[0,'asphalt'],[.25,'schotter'],[.55,'schlamm'],[.75,'asphalt']]},
- {icon:'🏜️',P:[[0,0],[0,-500],[400,-900],[700,-1400],[500,-1900],[0,-2100],[-600,-2400],[-700,-3000],[-300,-3400],[300,-3600],[600,-4100],[300,-4600],[0,-5000],[0,-5500]],W:[[.2,.3],[.48,.6]],Z:[[0,'asphalt'],[.18,'sand'],[.45,'schotter'],[.7,'sand'],[.9,'asphalt']]},
- {icon:'❄️',P:[[0,0],[0,-350],[400,-550],[450,-850],[100,-1000],[-400,-1150],[-450,-1500],[-100,-1700],[400,-1850],[450,-2200],[100,-2400],[-300,-2600],[-300,-3000],[200,-3200],[300,-3600],[0,-3900],[0,-4400]],W:[[.1,.2],[.3,.4],[.52,.62]],Z:[[0,'schnee'],[.3,'eis'],[.48,'asphalt'],[.65,'schnee'],[.82,'eis']]}
+ {icon:'🌲',t:0,id:'zeiten4',P:[[0,0],[0,-500],[80,-850],[300,-1100],[420,-1450],[300,-1800],[0,-2000],[-300,-2250],[-420,-2600],[-300,-2950],[0,-3150],[0,-3650],[0,-4000],[250,-4300],[400,-4650],[250,-5000],[0,-5200],[0,-5700]],
+  W:[[.2,.27],[.47,.54],[.8,.87]],Z:[[0,'asphalt'],[.39,'schotter'],[.68,'asphalt']]},
+ {icon:'🏜️',t:1,id:'zeiten1',P:[[0,0],[0,-500],[400,-900],[700,-1400],[500,-1900],[0,-2100],[-600,-2400],[-700,-3000],[-300,-3400],[300,-3600],[600,-4100],[300,-4600],[0,-5000],[0,-5500]],W:[[.2,.3],[.48,.6]],Z:[[0,'asphalt'],[.18,'sand'],[.45,'schotter'],[.7,'sand'],[.9,'asphalt']]},
+ {icon:'❄️',t:2,id:'zeiten2',P:[[0,0],[0,-350],[400,-550],[450,-850],[100,-1000],[-400,-1150],[-450,-1500],[-100,-1700],[400,-1850],[450,-2200],[100,-2400],[-300,-2600],[-300,-3000],[200,-3200],[300,-3600],[0,-3900],[0,-4400]],W:[[.1,.2],[.3,.4],[.52,.62]],Z:[[0,'schnee'],[.3,'eis'],[.48,'asphalt'],[.65,'schnee'],[.82,'eis']]}
 ];
+// Wochenstrecken: aus der Wochennummer berechnet, also für alle gleich
+const WOCHE=Math.floor((Date.now()/864e5+3)/7);
+for(let n=0;n<3;n++){
+ let k=WOCHE*7+n*13;const z=()=>{const v=Math.sin(++k*12.9898)*43758.5453;return v-Math.floor(v)};
+ const P=[[0,0],[0,-450]];let x=0,v=z()<.5?-1:1;
+ for(let i=2;i<15;i++){v=-v;x=Math.max(-500,Math.min(500,x+v*(120+z()*280)));P.push([Math.round(x),-450-(i-1)*340])}
+ P.push([x*.4,-5300],[0,-5650],[0,-6000]);
+ STRECKEN.push({icon:['🌲','🏜️','❄️'][n],t:n,id:'w'+WOCHE+'_'+n,n:'Woche '+(n+1),P,W:[[.2,.27],[.5,.56],[.8,.86]],Z:[[0,['asphalt','asphalt','schnee'][n]],[.35,['schotter','sand','eis'][n]],[.65,['asphalt','asphalt','schnee'][n]]]});
+}
+{const neu=STRECKEN.splice(-3);
+ if(WOCHE===2974)STRECKEN.forEach((st,i)=>{st.id='w'+WOCHE+'_'+i;delete st.n});else STRECKEN.unshift(...neu)}
+let kurs=0;
+const BRUECKEN=[.36,.65];
 // Untergrund: Haftung, Bremswiderstand, Farbe, Namen
 const BODEN={asphalt:{grip:10,zug:0,farbe:'#81838f',n:['Asphalt','Tarmac','Asphalte']},
  schotter:{grip:5,zug:.015,farbe:'#b59a72',n:['Schotter','Gravel','Gravier']},
@@ -306,7 +320,7 @@ const BODEN={asphalt:{grip:10,zug:0,farbe:'#81838f',n:['Asphalt','Tarmac','Aspha
  sand:{grip:3.1,zug:.07,farbe:'#f0c478',n:['Sand','Sand','Sable']},
  schnee:{grip:2.5,zug:.03,farbe:'#f4f8ff',n:['Schnee','Snow','Neige']},
  eis:{grip:1.5,zug:0,farbe:'#9fd8f5',n:['Eis','Ice','Glace']}};
-const boden=i=>BODEN[STRECKEN[nr].Z.filter(z=>i/N>=z[0]).pop()[1]];
+const boden=i=>BODEN[STRECKEN[kurs].Z.filter(z=>i/N>=z[0]).pop()[1]];
 // Höhe der Landschaft entlang der Strecke: [große Hügel, kleine Wellen]
 const HUEGEL=[[42,13],[32,18],[62,14]];
 const hoehe=z=>{if(nr===2)return -z*.07+12*Math.sin(z/210)*Math.min(1,Math.abs(z)/300);const[a,b]=HUEGEL[nr];return a*(1-Math.cos(z/290))+b*Math.sin(z/135)*Math.min(1,Math.abs(z)/300)};
@@ -314,13 +328,13 @@ const steigung=z=>(hoehe(z+4)-hoehe(z-4))/8;
 let nr=0,T,N,END,WALLS,trees;
 const W=110;
 function strecke(i){
- nr=STRECKEN[i]?i:0;const P=STRECKEN[nr].P;T=[];
+ kurs=STRECKEN[i]?i:0;nr=STRECKEN[kurs].t;const P=STRECKEN[kurs].P;T=[];
 for(let i=0;i<P.length-1;i++){
  const [a,b,c,d]=[-1,0,1,2].map(o=>P[Math.max(0,Math.min(P.length-1,i+o))]);
  for(let s=0;s<20;s++){const t=s/20;
   T.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)))}
 }
-N=T.length;END=N-12;WALLS=STRECKEN[nr].W.map(w=>w.map(f=>Math.round(f*N)));trees=[];
+N=T.length;END=N-12;WALLS=STRECKEN[kurs].W.map(w=>w.map(f=>Math.round(f*N)));trees=[];
 for(let i=0;i<N;i+=3)for(const s of[-1,1]){
  const d=110+(i*37+(s+1)*53)%170,p=[T[i][0]+s*d,T[i][1]+(i*29)%60-30];
  if(T.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>W/2+30))trees.push(p);
@@ -334,7 +348,7 @@ try{muenzen=+localStorage.getItem('muenzen')||0;const l=JSON.parse(localStorage.
 function sichern(){try{localStorage.setItem('muenzen',muenzen);localStorage.setItem('boosts',JSON.stringify(lager))}catch(e){}}
 // TEST: einmalig 1 Million Münzen. Vor dem Teilen entfernen.
 
-try{best=+localStorage.getItem(taste('etappenzeit3'))||0}catch(e){}
+try{best=+localStorage.getItem('zeit_'+STRECKEN[kurs].id)||0}catch(e){}
 const fmt=s=>s?Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0'):'–';
 let verdient=0;
 function reset(){verdient=0;if(typeof spuren!=='undefined'){spuren.leeren();draw.alt=null}benutzt=[];stufe=0;boost=0;car={x:T[5][0],y:T[5][1],a:Math.atan2(T[6][1]-T[5][1],T[6][0]-T[5][0]),v:0,st:0,g:0,shift:0};car.ca=car.a;car.va=car.a;time=0;going=false;done=false;idx=5}
@@ -347,7 +361,7 @@ for(const b of document.querySelectorAll('[data-k]')){
 }
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('neu').onclick=e=>{reset();e.target.blur()};
-const isWall=i=>WALLS.some(([a,b])=>i>=a&&i<=b);
+const isWall=i=>WALLS.some(([a,b])=>i>=a&&i<=b)||nr===0&&BRUECKEN.some(f=>Math.abs(i-Math.round(f*N))<=7);
 function step(dt){
  if(done){car.v*=Math.exp(-3*dt)}else if(keys.g)going=true;
  let near=1e9,n=0;
@@ -373,11 +387,12 @@ function step(dt){
  // Lenken kostet Tempo, Spoiler helfen dagegen
  if(u>60)car.v*=Math.exp(-.24*Math.abs(car.st)*(hat(4)?.2:hat(3)?.45:1)*dt);
  car.v=Math.max(-60,car.v);
- const want=(keys.r?1:0)-(keys.l?1:0);
+ const fein=typeof keys.x==='number',want=fein?keys.x:(keys.r?1:0)-(keys.l?1:0);
  // Einschlag baut sich beim Halten langsam auf und beim Loslassen schneller ab
  if(want&&want*car.st<.4)car.st=want*.4;
  const rate=(want?.8:6)*dt;
  car.st+=Math.max(-rate,Math.min(rate,want-car.st));
+ if(fein)car.st=want;else car.st+=(want-car.st)*Math.min(1,dt*6);
  car.a+=car.st*2.6*dt*Math.max(-1,Math.min(1,car.v/90));
  if(boost>0&&!done)boost-=dt;
  // Wenig Haftung: das Auto rutscht der Lenkung hinterher
@@ -402,7 +417,7 @@ function step(dt){
   while(stufe<9&&(idx-8)/(END-8)*10>=stufe+1){stufe++;muenzen+=stufe*2;verdient+=stufe*2;sichern()}
   if(idx>=END&&!done){
    done=true;lastLap=time;muenzen+=100;verdient+=100;sichern();setTimeout(zeigeErgebnis,900);
-   if(!best||time<best){best=time;try{localStorage.setItem(taste('etappenzeit3'),best)}catch(e){}}
+   if(!best||time<best){best=time;try{localStorage.setItem('zeit_'+STRECKEN[kurs].id,best)}catch(e){}}
   }
  }
 }
@@ -589,15 +604,17 @@ function redwood(){
   const q=side(i,v*(W/2+48+zacke(i,v)*45));if(!abseits(q,W/2+40))continue;
   add(stamm,zacke(i,3)>.5?'#7a3f28':'#66331f',q[0],112,q[1]);add(krone,zacke(i,5)>.5?'#2f6b3a':'#3f8044',q[0],225,q[1]);
  }
- // Flüsse mit Holzbrücken
- for(const f of[.2,.46,.72]){
-  const i=Math.round(f*N),p=T[i],w=Math.atan2(T[i+1][1]-p[1],T[i+1][0]-p[0]),tx=Math.cos(w),tz=Math.sin(w),P=[];
-  const ecke=(o,l)=>[p[0]-tz*o+tx*l,.1,p[1]+tx*o+tz*l];
-  for(let o=-330;o<330;o+=22)for(const e of[ecke(o,-34),ecke(o+22,-34),ecke(o,34),ecke(o+22,-34),ecke(o+22,34),ecke(o,34)])P.push(...e);
+ // Flüsse mit Holzbrücken: die Brücke liegt flach auf der Fahrbahn
+ for(const f of BRUECKEN){
+  const i=Math.round(f*N),p=T[i],w=Math.atan2(T[i+1][1]-T[i-1][1],T[i+1][0]-T[i-1][0]),tx=Math.cos(w),tz=Math.sin(w),P=[];
+  const ecke=(o,l)=>[p[0]-tz*o+tx*l,.12,p[1]+tx*o+tz*l];
+  for(let o=-330;o<330;o+=15)for(const e of[ecke(o,-42),ecke(o+15,-42),ecke(o,42),ecke(o+15,-42),ecke(o+15,42),ecke(o,42)])P.push(...e);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();add(g,'#3f9fd6',0,0,0);
-  for(let l=-36;l<=36;l+=9){const m=box(7,1,W+8,l%2?'#9a6a3f':'#7f5230',p[0]+tx*l,.5,p[1]+tz*l);m.rotation.y=-w}
-  for(const v of[-1,1]){const m=box(84,3,3,'#5a3520',p[0]-tz*v*(W/2+3),13,p[1]+tx*v*(W/2+3));m.rotation.y=-w;
-   for(const l of[-36,-12,12,36])box(4,14,4,'#5a3520',p[0]-tz*v*(W/2+3)+tx*l,7,p[1]+tx*v*(W/2+3)+tz*l)}
+  for(let k=i-6;k<i+6;k++)ribbon(k,k+1,-W/2-4,.55,W/2+4,.55,k%2?'#a9774a':'#8d5e37');
+  for(const v of[-1,1]){
+   const o=v*(W/2+2);ribbon(i-7,i+7,o,10,o,13,'#5a3520');ribbon(i-7,i+7,o,.5,o,3,'#5a3520');
+   for(let k=i-7;k<=i+7;k+=2){const q=side(k,o);box(4,14,4,'#6b4126',q[0],7,q[1])}
+  }
  }
 }
 function bauen(){
@@ -605,7 +622,7 @@ look();if(welt){S.remove(welt);welt.traverse(o=>{if(o.geometry)o.geometry.dispos
 if(nr<2){add(new THREE.PlaneGeometry(6000,10000,1,400).rotateX(-Math.PI/2).translate(0,-.6,-3200),['#a5e06a','#f1c983','#e9ecfa'][nr],0,0,0);
 S.children[S.children.length-1].material.map=gras;}
 for(const o of[-1,1])ribbon(0,N-1,o*(W/2),.4,o*(W/2+10),.2,['#ecd59a','#d99a55','#d5dbe6'][nr]);
-const Z=STRECKEN[nr].Z,start=Z.map(z=>Math.round(z[0]*N)),B2=9;
+const Z=STRECKEN[kurs].Z,start=Z.map(z=>Math.round(z[0]*N)),B2=9;
 Z.forEach(([f,typ],j)=>{
  const a=j?start[j]+B2:0,b=j<Z.length-1?start[j+1]+B2:N-1;
  ribbon(a,b,-W/2,.3,W/2,.3,'#ffffff',strasse(typ));
@@ -663,6 +680,28 @@ for(const i of[8,END]){
  const g=new THREE.Group();g.position.set(p[0],60,p[1]);
  g.rotation.y=-Math.atan2(T[i+1][1]-p[1],T[i+1][0]-p[0]);S.add(g);
  for(let k=0;k<20;k++)for(let j=0;j<2;j++)box(3,6,(W+18)/20,(k+j)%2?'#ffffff':'#111111',0,j*6,(k-9.5)*(W+18)/20,g);
+}
+// Blumenwiesen, Felsen, Strohballen, Häuschen, Fähnchen und Zuschauer
+{
+ const zufall=k=>{const v=Math.sin(k*91.7)*43758.5;return v-Math.floor(v)};
+ const frei=(x,z,d)=>T.every(t=>Math.hypot(t[0]-x,t[1]-z)>d)&&BRUECKEN.every(f=>Math.abs(T[Math.round(f*N)][1]-z)>90);
+ const blumen=[],steine=[],ballen=[],koepfe=[],koerper=[],fahnen=[],BUNT=['#ff5d7a','#ffd23f','#ffffff','#a66bff','#ff8a3d'];
+ for(let i=4;i<N-4;i+=3){
+  const r=zufall(i),q=side(i,(r<.5?-1:1)*(W/2+75+zufall(i+1)*110));
+  if(frei(q[0],q[1],W/2+55))for(let k=0;k<14;k++)blumen.push([q[0]+(zufall(i*k+2)-.5)*44,2,q[1]+(zufall(i*k+5)-.5)*44,BUNT[i%5]]);
+  if(i%12===4){const p=side(i,(r<.5?1:-1)*(W/2+55));if(frei(p[0],p[1],W/2+45))steine.push([p[0],3,p[1],'#8b9096'],[p[0]+9,2,p[1]+6,'#a3a8ae'])}
+ }
+ for(const[a,b]of WALLS)for(let i=Math.round(a*(a<1?N:1));i<=Math.round(b*(b<1?N:1));i+=3)for(const o of[-W/2-17,W/2+17]){const q=side(i,o);ballen.push([q[0],6,q[1],i%2?'#e9c35a':'#d9a93f'])}
+ for(const i of[14,22,N-30,N-22])for(const v of[-1,1])for(let k=0;k<9;k++){const q=side(i+(k%3),v*(W/2+42+Math.floor(k/3)*9));koerper.push([q[0],6,q[1],BUNT[(i+k)%5]]);koepfe.push([q[0],14,q[1],'#f2c29b'])}
+ for(let i=8;i<N-8;i+=20)for(const v of[-1,1]){const q=side(i,v*(W/2+36));box(1.5,34,1.5,'#3a3346',q[0],17,q[1]);fahnen.push([q[0]+6,30,q[1],BUNT[(i/4|0)%5]])}
+ viele(new THREE.SphereGeometry(1.8,5,4),blumen);viele(new THREE.DodecahedronGeometry(8),steine);viele(new THREE.BoxGeometry(14,11,14),ballen);
+ viele(new THREE.CylinderGeometry(2.5,3.5,11,6),koerper);viele(new THREE.SphereGeometry(3,7,6),koepfe);viele(new THREE.BoxGeometry(12,7,.8),fahnen);
+ for(const[i,v]of[[60,1],[150,-1],[245,1],[300,-1]]){
+  if(i>=N)continue;const q=side(i,v*(W/2+120));if(!frei(q[0],q[1],W/2+80))continue;
+  box(46,28,36,['#f4e3c1','#e7a48c','#bcd7e8'][i%3],q[0],14,q[1]);
+  const dach=add(new THREE.ConeGeometry(38,22,4),'#b8453a',q[0],39,q[1]);dach.rotation.y=Math.PI/4;
+  box(10,16,2,'#6b4126',q[0],8,q[1]+19);box(9,9,2,'#ffe9a0',q[0]-14,17,q[1]+19);box(9,9,2,'#ffe9a0',q[0]+14,17,q[1]+19);
+ }
 }
 // Alles auf die Hügel heben
 S.children.slice(n0).forEach(o=>{
@@ -807,7 +846,7 @@ Object.assign(TXT.fr,{tcards:'Cartes',tcar:'Voiture',tparts:'Pièces',owned:'Tes
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let L=TXT.de,db=null,uid=null,rows=null,offline=false;
 const LANDS=['DE','AT','CH','FR','IT','ES','GB','US','NL','BE','PL','TR','FI','SE','JP','BR'];
-const flag=c=>'';
+const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(z=>127397+z.charCodeAt(0))):'';
 const paint=[];auto.traverse(o=>{if(o.material&&o.material.color.getHexString()==='1668d6')paint.push(o)});
 // Autos: Name, Farbe, Karte aus der Auto-Kiste, Tempo, Zug, Grip, Form [Länge,Höhe,Breite]
 const AUTOS=[['Blitz','#1668d6',null,1,1,1,[1,1,1]],['Moos','#1f9d57',10,1,1,1.3,[.95,1.22,1.1]],['Glut','#d62f2f',11,1.08,1,1,[1.08,.86,1]],['Sonne','#f0b000',12,1,1.2,1,[1.14,1,1.08]],['Nacht','#2b2d42',13,1.1,1.1,1.1,[1.1,.74,1.12]],['Regenbogen','#ff2d95',14,1.15,1.15,1.15,[1.12,.82,1.1]]];
@@ -1048,20 +1087,20 @@ function pick(i){
  autoNr=AUTOS[i]&&frei(i)?i:0;const a=AUTOS[autoNr];
  auto.scale.set(1,1,1);modell(autoNr);umbau();autoListe();put('auto',autoNr);
 }
-let tab=nr;const tabellen=[];
+let tab=kurs;const tabellen=[];
 function ranking(){
  rows=tabellen[tab];$('liste').textContent='';
  $('status').textContent=offline?L.off:!rows?L.load:rows.length?'':L.empty;
- for(const r of rows||[]){const li=document.createElement('li');li.textContent=(LANDS.includes(r.land)?'['+r.land+'] ':'')+String(r.name||L.driver).slice(0,16)+': '+fmt(Number(r.zeit));$('liste').append(li)}
+ for(const r of rows||[]){const li=document.createElement('li');li.textContent=flag(r.land)+' '+String(r.name||L.driver).slice(0,16)+': '+fmt(Number(r.zeit));$('liste').append(li)}
 }
 function auswahl(){
- $('aktuell').textContent=L.strecke+': '+STRECKEN[nr].icon+' '+L.namen[nr];
- for(const[id,akt,tun]of[['tabs',tab,i=>{tab=i;auswahl()}],['wahl',nr,waehle]])
-  $(id).replaceChildren(...STRECKEN.map((st,i)=>{const b=document.createElement('button');b.textContent=st.icon+' '+L.namen[i];b.setAttribute('aria-pressed',i===akt);b.onclick=()=>tun(i);return b}));
+ $('aktuell').textContent=L.strecke+': '+STRECKEN[kurs].icon+' '+(STRECKEN[kurs].n||L.namen[nr]);
+ for(const[id,akt,tun]of[['tabs',tab,i=>{tab=i;auswahl()}],['wahl',kurs,waehle]])
+  $(id).replaceChildren(...STRECKEN.map((st,i)=>{const b=document.createElement('button');b.textContent=st.icon+' '+(st.n||L.namen[st.t]);b.setAttribute('aria-pressed',i===akt);b.onclick=()=>tun(i);return b}));
  ranking();
 }
 function waehle(i){
- strecke(i);put('strecke',nr);tab=nr;lastLap=0;best=+get(taste('etappenzeit3'),0);bauen();reset();auswahl();submit();$('strecken').hidden=true;
+ strecke(i);put('strecke',kurs);tab=kurs;lastLap=0;best=+get('zeit_'+STRECKEN[kurs].id,0);bauen();reset();auswahl();submit();$('strecken').hidden=true;
 }
 // Einmal am Tag gibt es 50 Münzen geschenkt
 const heute=()=>new Date().toDateString();
@@ -1295,7 +1334,7 @@ auswahl();kartenZeigen();if($('kisten').children.length)kistenText();
 }
 async function submit(){
  if(!db||!uid||!best)return;
- try{await db.doc(taste('zeiten3')+'/'+uid).set({name:$('name').value.trim()||L.driver,land:$('land').value,zeit:best})}catch(e){}
+ try{await db.doc(STRECKEN[kurs].id+'/'+uid).set({name:$('name').value.trim()||L.driver,land:$('land').value,zeit:best})}catch(e){}
 }
 function openMenu(finished){
  if(finished&&!done)return;
@@ -1312,7 +1351,7 @@ $('spoiler').onclick=()=>{put('spoiler',get('spoiler','1')==='0'?'1':'0');umbau(
 $('streif').onclick=()=>{put('streifen',get('streifen','0')==='1'?'0':'1');umbau()};
 $('auf').onclick=()=>{$('werkstatt').hidden=false;kartenZeigen()};
 $('zu').onclick=()=>{$('werkstatt').hidden=true;reset();$('menu').hidden=false};
-$('rauf').onclick=()=>{tab=nr;auswahl();$('rang').hidden=false};
+$('rauf').onclick=()=>{tab=kurs;auswahl();$('rang').hidden=false};
 $('sauf').onclick=()=>$('strecken').hidden=false;
 for(const id of['rang','strecken'])$(id).querySelector('.x').onclick=()=>$(id).hidden=true;
 $('mb').onclick=e=>{openMenu();e.target.blur()};
@@ -1323,7 +1362,7 @@ language();lagerZeigen();pick(+get('auto',0));
   const u=await window.claude?.use('user');db=await window.claude?.use('db')||null;
   if(!db){offline=true;return ranking()}
   uid=u?await u.id():null;
-  STRECKEN.forEach((st,i)=>db.collection(taste('zeiten3',i)).orderBy('zeit').limit(10).onSnapshot(q=>{tabellen[i]=q.docs.map(d=>d.data());ranking()},()=>{offline=true;ranking()}));
+  STRECKEN.forEach((st,i)=>db.collection(st.id).orderBy('zeit').limit(10).onSnapshot(q=>{tabellen[i]=q.docs.map(d=>d.data());ranking()},()=>{offline=true;ranking()}));
   submit();
  }catch(e){offline=true;ranking()}
 })();
@@ -1436,7 +1475,7 @@ $('neu').onclick=e=>{e.target.blur?.();going&&!done?zeigeErgebnis():reset()};
  let alt=null,x=0,y=0,auto0=car,davor='';
  requestAnimationFrame(function spur(){
   if(car!==auto0){auto0=car;davor='';alt=null;rille.leeren();rand.leeren()}
-  const typ=STRECKEN[nr].Z.filter(z=>idx/N>=z[0]).pop()[1],F=FARBE[typ];
+  const typ=STRECKEN[kurs].Z.filter(z=>idx/N>=z[0]).pop()[1],F=FARBE[typ];
   if(going&&typ!==davor){
    davor=typ;const el=$('belagmeldung');el.textContent=BODEN[typ].n[['de','en','fr'].indexOf($('lang').value)]||BODEN[typ].n[0];
    el.animate([{opacity:0,scale:1.6},{opacity:1,scale:1,offset:.15},{opacity:1,offset:.75},{opacity:0}],1600);
@@ -1461,6 +1500,68 @@ $('neu').onclick=e=>{e.target.blur?.();going&&!done?zeigeErgebnis():reset()};
 
 <script>
 ton=()=>{}; // Sounds sind vorerst ausgebaut
+</script>
+<style>*{touch-action:manipulation}#wrap,#pad,#pad button,#nitro{touch-action:none}#tabs,#wahl{grid-template-columns:repeat(3,1fr)!important}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}</style>
+<script>
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});
+(()=>{
+ const cfg=window.RANGLISTE||{},lokal=()=>{try{return JSON.parse(lies('geist_'+liste,''))}catch(e){return null}};let liste=STRECKEN[kurs].id;
+ const basis=cfg.url?cfg.url.replace(/\/+$/,'')+'/rest/v1/zeiten':'',kopf={apikey:cfg.key,'Content-Type':'application/json'};
+ const lies=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},merke=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ let an=lies('geist','1')==='1',rekord=null,spur=[],autoAlt=null,fertig=false,schatten=null;
+ rekord=lokal();
+ async function holen(){
+  if(!basis)return;
+  try{const r=await fetch(basis+'?select=name,zeit,geist&liste=eq.'+liste+'&geist=not.is.null&order=zeit.asc&limit=1',{headers:kopf,cache:'no-store'});
+   if(!r.ok)return;const[z]=await r.json();if(z)rekord={zeit:z.zeit,name:z.name,weg:JSON.parse(z.geist)};zeig()}catch(e){}
+ }
+ async function sende(zeit,weg){try{if(window.melden){await melden(liste,$('land').value,zeit,JSON.stringify(weg));holen()}}catch(e){}}
+ const knopf=document.createElement('button');knopf.id='geistknopf';
+ const zeig=()=>knopf.textContent='Geist: '+(an?'an':'aus')+(rekord?' · '+(rekord.name||'Fahrer')+' '+fmt(rekord.zeit):'');
+ knopf.onclick=()=>{an=!an;merke('geist',an?'1':'0');zeig()};$('menu').append(knopf);zeig();holen();setInterval(holen,60000);
+ function bauGeist(){
+  if(schatten)S.remove(schatten);schatten=auto.clone();
+  schatten.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;o.material=new THREE.MeshBasicMaterial({color:'#8fe8ff',transparent:true,opacity:.3,depthWrite:false})});S.add(schatten);
+ }
+ (function lauf(){
+  requestAnimationFrame(lauf);
+  if(liste!==STRECKEN[kurs].id){liste=STRECKEN[kurs].id;rekord=lokal();zeig();holen()}
+  if(car!==autoAlt){autoAlt=car;spur=[];fertig=false;bauGeist()}
+  if(going&&!done)while(spur.length<=time*10)spur.push([Math.round(car.x),Math.round(car.y),Math.round(car.a*100)]);
+  if(done&&!fertig){
+   fertig=true;
+   // Eigene Bestfahrt hochladen; der schnellste Geist aller Spieler wird angezeigt
+   let eigen=+lies('geistzeit_'+liste,'0');
+   if(!eigen||lastLap<eigen){merke('geistzeit_'+liste,lastLap);sende(lastLap,spur)}
+   if(!rekord||lastLap<rekord.zeit){rekord={zeit:lastLap,name:$('name').value.trim(),weg:spur.slice()};merke('geist_'+liste,JSON.stringify(rekord));zeig()}
+  }
+  schatten.visible=an&&going&&!!rekord;
+  if(!schatten.visible)return;
+  const w=rekord.weg,t=Math.min(w.length-1.001,(done?lastLap:time)*10),i=Math.max(0,Math.floor(t)),f=t-i,p=w[i],q=w[i+1]||p;
+  const x=p[0]+(q[0]-p[0])*f,z=p[1]+(q[1]-p[1])*f,a=(p[2]+(q[2]-p[2])*f)/100;
+  schatten.position.set(x,hoehe(z),z);schatten.rotation.set(0,-a,Math.atan(steigung(z)*Math.sin(a)),'YZX');
+  if(Math.hypot(x-car.x,z-car.y)<25)schatten.visible=false;
+ })();
+})();
+</script>
+<script>
+(()=>{
+ const l=document.querySelector('[data-k=l]'),r=document.querySelector('[data-k=r]');let finger=null;
+ const lenke=e=>{const a=l.getBoundingClientRect().left,b=r.getBoundingClientRect().right;let v=Math.max(-1,Math.min(1,((e.clientX-a)/(b-a)-.5)*2.4));keys.x=Math.sign(v)*Math.pow(Math.abs(v),1.3)};
+ const los=e=>{if(e.pointerId===finger){finger=null;delete keys.x}};
+ for(const k of[l,r]){k.onpointerdown=e=>{finger=e.pointerId;k.setPointerCapture(finger);lenke(e)};k.onpointerup=k.onpointercancel=k.onpointerleave=null;
+  k.addEventListener('pointermove',e=>{if(e.pointerId===finger)lenke(e)});k.addEventListener('pointerup',los);k.addEventListener('pointercancel',los);k.addEventListener('lostpointercapture',los)}
+ addEventListener('blur',()=>{finger=null;delete keys.x});
+})();
+</script>
+<script>
+(()=>{let zuletzt=0;
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+ document.addEventListener('touchend',e=>{const t=Date.now(),schnell=t-zuletzt<350;zuletzt=t;
+  if(!schnell||e.target.closest?.('input,select,summary,label')||!e.cancelable)return;
+  e.preventDefault();const k=e.target.closest?.('button');if(k&&!k.closest('#pad'))k.click()},{passive:false});
+})();
 </script>
 </body>
 </html>
