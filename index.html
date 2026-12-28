@@ -292,6 +292,7 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 <button data-k="b" data-t="brake">Bremse</button><button data-k="g" data-t="gas">Gas</button>
 </div>
 <script src="three.min.js"></script>
+<script src="physics.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const STRECKEN=[
@@ -1327,9 +1328,17 @@ language();lagerZeigen();pick(+get('auto',0));
 let prev=0;
 const hochkant=matchMedia('(orientation:portrait) and (pointer:coarse)');
 reset();
-requestAnimationFrame(function loop(t){const dt=Math.min(.033,(t-prev)/1000||0);prev=t;if($('menu').hidden&&$('ergebnis').hidden&&!hochkant.matches)step(dt);else for(const k in keys)keys[k]=false;draw();requestAnimationFrame(loop)});
+requestAnimationFrame(function loop(t){
+ const dt=Math.min(.033,(t-prev)/1000||0);prev=t;
+ try{
+  if($('menu').hidden&&$('ergebnis').hidden&&!hochkant.matches)step(dt);
+  else for(const k in keys)keys[k]=false;
+  draw();
+ }catch(err){console.error('Vortex-Spielschleife:',err);}
+ requestAnimationFrame(loop);
+});
 </script>
-<script src="physics.js"></script>
+
 <script>
 // Eigene Vektor-Symbole statt Emojis (24×24)
 (()=>{
