@@ -22,7 +22,7 @@ function physicsStep(dt){
  const TOP=[90,150,215,285,355].map(v=>v*AUTOS[autoNr][3]*(hat(7)?1.06:1)*(hat(4)?1.03:1));
  const ZUG=[190,150,115,88,66].map(v=>v*AUTOS[autoNr][4]*motor);
  const gas=keys.g&&!done,brake=keys.b&&!done;
- const want=.5*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
+ const want=1.0*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
  const steps=Math.max(1,Math.ceil(dt/(1/120))),h=dt/steps;
  for(let j=0;j<steps;j++){
   const speed=Math.abs(car.v),gear=Math.max(0,Math.min(4,car.g));
@@ -62,16 +62,19 @@ function physicsStep(dt){
   car.v=Math.max(-45,Math.min(TOP[4]*1.12,car.v));
 
   // Lenkung baut sich mit realistischer Trägheit auf und zentriert sich selbst.
-  const steerRate=(!want||want*car.st<0?10:5.8);
+  const steerRate=(!want||want*car.st<0?18:13);
   car.st+=Math.max(-steerRate*h,Math.min(steerRate*h,want-car.st));
   const forward=Math.max(0,speed);
   // Bei hoher Geschwindigkeit wird der Lenkwinkel kleiner, damit das Auto stabil bleibt.
-  const steeringAuthority=1/(1+forward/250);
-  const yawRate=car.st*forward/68*.88*steeringAuthority*(.58+.42*surfaceGrip);
-  // Bei zu viel Lenkwinkel/Tempo verliert der Vorderwagen Haftung (Untersteuern).
-  const frontLimit=surfaceGrip*(hat(5)?1.18:1);
-  const overload=Math.max(0,Math.abs(yawRate)*Math.max(1,forward/65)-frontLimit*1.65);
-  const yawDamping=1/(1+overload*.85);
+  // Arcade-nahe, direkte Lenkung: Die vorherige Lastformel hat den Lenkeffekt
+  // bei normalem Tempo fast vollständig weggebremst. Jetzt bleibt die Lenkung
+  // auch bei hohem Tempo deutlich spürbar und wird nur sanft durch Grip begrenzt.
+  const steeringAuthority=1/(1+forward/900);
+  const yawRate=car.st*(.78+forward*.0085)*1.12*steeringAuthority*(.72+.28*surfaceGrip);
+  // Grip begrenzt die maximale Drehgeschwindigkeit moderat statt die Lenkung
+  // durch eine überempfindliche Überlast-Berechnung nahezu auszuschalten.
+  const gripLimit=(1.35+surfaceGrip*.95)*(hat(5)?1.12:1);
+  const yawDamping=1/(1+Math.max(0,Math.abs(yawRate)-gripLimit)*.16);
   car.a+=yawRate*yawDamping*h*Math.sign(car.v||1);
   // Seitliche Reifenkräfte ziehen die Bewegungsrichtung zur Fahrzeugrichtung.
   // Auf Eis/Schnee dauert das deutlich länger: kontrollierbares Driften entsteht.
