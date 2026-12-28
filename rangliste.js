@@ -26,15 +26,34 @@
   const ab=document.createElement('button');ab.textContent=konto?'Abmelden ('+konto.name+')':'Anmelden';
   ab.onclick=()=>{try{localStorage.removeItem('konto')}catch(e){}konto=null;location.hash='login';location.reload()};
   $('menu').append(ab);
-  const welt=document.createElement('button');welt.textContent='Weltrangliste';
-  welt.onclick=async()=>{const l=$('liste');l.textContent='';$('status').textContent='Lädt …';
-   try{const z=await rpc('weltrangliste');$('status').textContent=z.length?'Punkte aus beendeten Wochen':'Die erste Woche läuft noch.';
-    for(const r of z){const li=document.createElement('li');li.textContent=r.name+': '+r.punkte+' Punkte (Gold '+r.gold+', Silber '+r.silber+', Bronze '+r.bronze+')';l.append(li)}
-   }catch(e){$('status').textContent=e.message}};
-  $('tabs').after(welt);
+  // Hinweis für Gäste: im Menü und im Ergebnisfenster
+  const WARNUNG='Nicht angemeldet: Deine Zeiten kommen nicht in die Rangliste!';
+  if(!konto)for(const[id,vor]of[['menu','los'],['emuenzen',null]]){
+   const p=document.createElement('p');p.textContent=WARNUNG;p.style.cssText='color:#ff8a80;font-size:18px;text-align:center';
+   if(vor)$(vor).before(p);else $(id)?.after(p);
+  }
+  // Rangliste: Diese Woche, Alte Strecken und Weltrangliste getrennt
+  const rang=$('rang'),leiste=document.createElement('div'),wl=document.createElement('div');leiste.className='reihe';
+  const stil=document.createElement('style');
+  stil.textContent='#rang[data-m=woche] #tabs button:nth-child(-n+3),#rang[data-m=alt] #tabs button:nth-child(n+4),#rang[data-m=welt] :is(#tabs,#status,#liste),#rang:not([data-m=welt]) #wl{display:none!important}#wl div{display:flex;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:6px;text-align:left}#wl b{margin-left:auto;white-space:nowrap}';
+  document.head.append(stil);wl.id='wl';
+  async function welt(){
+   wl.textContent='Lädt …';
+   try{const z=await rpc('weltrangliste');wl.textContent=z.length?'':'Noch keine Punkte.';
+    z.forEach((r,i)=>{const d=document.createElement('div'),n=document.createElement('span'),p=document.createElement('b');n.textContent=(i+1)+'. '+r.name+(r.gold+r.silber+r.bronze?'  (Gold '+r.gold+', Silber '+r.silber+', Bronze '+r.bronze+')':'');p.textContent=r.punkte+' Punkte';d.append(n,p);wl.append(d)});
+   }catch(e){wl.textContent=e.message}
+  }
+  const knoepfe=[['woche','Diese Woche',3],['alt','Alte Strecken',0],['welt','Weltrangliste',-1]].map(([m,text,erste])=>{
+   const k=document.createElement('button');k.textContent=text;
+   k.onclick=()=>{rang.dataset.m=m;knoepfe.forEach(x=>x.setAttribute('aria-pressed',x===k));k.style.outline='3px solid #ffc83d';knoepfe.forEach(x=>{if(x!==k)x.style.outline=''});
+    if(erste<0)welt();else $('tabs').children[erste]?.click()};
+   leiste.append(k);return k;
+  });
+  $('tabs').before(leiste);$('liste').after(wl);
+  $('rauf').addEventListener('click',()=>setTimeout(()=>knoepfe[0].click(),60));
   if(konto||(sessionStorage.getItem('gast')&&location.hash!=='#login'))return;
-  const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:50;background:#0e1626;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  box.innerHTML=`<div style="width:min(340px,100%);text-align:center"><h2>Konto</h2><input id="kn" placeholder="Name" maxlength="16" autocomplete="username" style="${feld}"><input id="kp" type="password" placeholder="Passwort" autocomplete="current-password" style="${feld}"><p id="kf">Neuer Name = neues Konto</p><button id="kl" style="${feld};background:#ffc83d;color:#17233b">Anmelden / Erstellen</button><button id="kg" style="${feld}">Ohne Konto spielen</button></div>`;
+  const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:50;width:100%;max-width:none;background:#0e1626;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  box.innerHTML=`<div style="width:min(340px,100%);text-align:center"><h2>Konto</h2><input id="kn" placeholder="Name" maxlength="16" autocomplete="username" style="${feld}"><input id="kp" type="password" placeholder="Passwort" autocomplete="current-password" style="${feld}"><p id="kf">Neuer Name = neues Konto</p><p style="color:#ff8a80">Ohne Anmeldung kommen deine Zeiten nicht in die Rangliste.</p><button id="kl" style="${feld};background:#ffc83d;color:#17233b">Anmelden / Erstellen</button><button id="kg" style="${feld}">Ohne Konto spielen</button></div>`;
   document.body.append(box);
   $('kg').onclick=()=>{sessionStorage.setItem('gast','1');box.remove()};
   $('kl').onclick=async()=>{$('kf').textContent='…';
