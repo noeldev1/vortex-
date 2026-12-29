@@ -265,7 +265,19 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 #menu details summary::before{content:"⚙";font-size:28px}
 #menu details[open]{width:min(290px,calc(100vw - 30px));max-height:calc(100% - 24px);overflow:auto}
 #menu details label{display:block;margin:8px 12px}
-@media (max-width:600px){#menu:not([hidden]){grid-template-columns:1fr;align-content:start}#menu #los{grid-column:1;grid-row:auto}}
+#menu:not([hidden]){grid-template-columns:clamp(190px,26vw,320px) clamp(260px,32vw,400px);grid-template-rows:auto auto 1fr auto;align-content:stretch;gap:8px 24px}
+#menu h1{grid-column:1;grid-row:1;width:100%}#menu h1 svg{max-height:clamp(64px,19vh,170px)!important}
+#menu:not([hidden]){padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+#menu #kacheln{grid-column:1;grid-row:2/span 2;grid-template-columns:1fr;gap:clamp(8px,1.6vh,16px);margin-top:clamp(0px,3vh,32px)!important}
+#menu #kacheln button{min-height:clamp(44px,8.5vh,76px);font-size:clamp(18px,2.8vh,26px)}
+#menu>button:not(#los){grid-column:1;grid-row:4;align-self:end;min-height:44px}
+#menu #aktuell{grid-column:2;grid-row:2;align-self:start}
+#kacheln #sauf{order:3}#kacheln #rauf{order:4}
+#menu>p:not(#geld):not(#aktuell){grid-column:2;grid-row:2;align-self:start;margin-top:42px!important}
+#menu #los{grid-column:2;grid-row:3/span 2;align-self:end;min-height:clamp(84px,17vh,150px)}
+html,body{background:#1d3527}
+/* Als App vom Home-Bildschirm: bis ganz unten füllen */
+@media (display-mode:standalone){#menu:not([hidden]){bottom:auto;height:100vh}}
 </style>
 </head>
 <body>
@@ -347,8 +359,8 @@ const BODEN={asphalt:{grip:10,zug:0,farbe:'#81838f',n:['Asphalt','Tarmac','Aspha
  schotter:{grip:5,zug:.015,farbe:'#b59a72',n:['Schotter','Gravel','Gravier']},
  schlamm:{grip:2.6,zug:.09,farbe:'#6b4a2e',n:['Schlamm','Mud','Boue']},
  sand:{grip:3.1,zug:.07,farbe:'#f0c478',n:['Sand','Sand','Sable']},
- schnee:{grip:2.5,zug:.03,farbe:'#f4f8ff',n:['Schnee','Snow','Neige']},
- eis:{grip:1.5,zug:0,farbe:'#9fd8f5',n:['Eis','Ice','Glace']}};
+ schnee:{grip:2.9,zug:.03,farbe:'#f4f8ff',n:['Schnee','Snow','Neige']},
+ eis:{grip:1.1,zug:0,farbe:'#9fd8f5',n:['Eis','Ice','Glace']}};
 const boden=i=>BODEN[STRECKEN[kurs].Z.filter(z=>i/N>=z[0]).pop()[1]];
 // Höhe der Landschaft entlang der Strecke: [große Hügel, kleine Wellen]
 const HUEGEL=[[42,13],[32,18],[62,14]];
@@ -409,7 +421,7 @@ function step(dt){
  else if(car.g>0&&u<TOP[car.g-1]*.7){car.g--;car.shift=.12}
  if(gas&&!car.shift&&rpm<1)car.v+=ZUG[car.g]*(.65+.35*Math.sin(Math.PI*Math.min(1,.15+rpm*.8)))*dt;
  if(keys.b)car.v-=(car.v>0?(hat(8)?420:300)*halt:80)*dt;
- const res=(14+.00025*u*u+(gas?0:35*rpm*(1-car.g*.15)))*dt;
+ const res=(14+.00025*u*u+(gas?0:35*rpm*(1-car.g*.15)))*dt*(B===BODEN.eis&&!grass&&!gas?.2:1); // auf Eis ohne Gas fast keine Bremswirkung
  if(!(car.shift&&gas&&!keys.b))car.v-=Math.sign(car.v)*Math.min(u,res);
  if(grass)car.v*=Math.exp(-(hat(9)?.6:1.4)*dt);
  else if(!hat(9))car.v*=Math.exp(-B.zug*dt*Math.min(1,u/200));
@@ -427,10 +439,12 @@ function step(dt){
  // Wenig Haftung: das Auto rutscht der Lenkung hinterher
  const quer=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
  const tempo_=Math.abs(car.v),halten=grip/(1+Math.max(0,tempo_-130)/140)*(grip<9?.75:1)*(keys.b&&Math.abs(car.st)>.1&&tempo_>110?.4:1);
- car.va+=quer*Math.min(1,halten*dt);
+ const eis=B===BODEN.eis&&!grass;
+ car.va+=quer*Math.min(1,halten*(eis&&!keys.g?.6:1)*dt);
  const schraeg=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
- if(Math.abs(schraeg)>.7)car.va+=schraeg-Math.sign(schraeg)*.7;
- car.v*=Math.exp(-.25*Math.abs(schraeg)*dt); // Driften kostet etwas Tempo
+ const maxSchraeg=eis?1.1:.7;
+ if(Math.abs(schraeg)>maxSchraeg)car.va+=schraeg-Math.sign(schraeg)*maxSchraeg;
+ car.v*=Math.exp(-(eis?.07:.25)*Math.abs(schraeg)*dt); // Driften kostet etwas Tempo
  // Bergauf bremst, bergab schiebt
  if(Math.abs(car.v)>5&&!done)car.v-=190*steigung(car.y)*Math.sin(car.va)*dt;
  const quergefaelle=steigung(car.y)*Math.cos(car.a),rutsch=quergefaelle*Math.min(1,Math.abs(car.v)/60)*Math.min(110,260/grip)*dt;
