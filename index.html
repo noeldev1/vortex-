@@ -238,6 +238,38 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lapblitz">
 <script src="config.js"></script><script src="rangliste.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<style id="lapblitz-redwood-menu">
+/* LAPBLITZ – Waldstrecken-Hauptmenü Redesign */
+#menu{
+ position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:12px!important;
+ padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))!important;
+ background:#294a36 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTYwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYzlkNCIvPjxzdG9wIG9mZnNldD0iLjQyIiBzdG9wLWNvbG9yPSIjZDRkN2IxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzE1ODNkIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InJvYWQiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzY2NzE3NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM0M2MzZCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzaGFkZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTMyOTFjIiBzdG9wLW9wYWNpdHk9Ii4wNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMjMxOCIgc3RvcC1vcGFjaXR5PSIuNTgiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjE2MDAiIGZpbGw9InVybCgjc2t5KSIvPjxwYXRoIGQ9Ik0wIDY0MCAxMzAgMzYwIDI2MCA1NjAgNDMwIDI4MCA2MTAgNTUwIDc3MCAzMzAgOTAwIDU4MFYxMDUwSDBaIiBmaWxsPSIjNzE4ZDgzIi8+PHBhdGggZD0iTTAgNzkwIDE4MCA1MDAgMzUwIDcwMCA1NDAgNDMwIDczMCA2OTAgOTAwIDUxMFYxMjAwSDBaIiBmaWxsPSIjM2U2NzRkIi8+PGcgZmlsbD0iIzE3M2QyYiI+PHBhdGggZD0iTTAgMGgxMDVsLTEwIDkwMEgwek04MDAgMGgxMDB2OTIwSDgyMHpNMTQ1IDBoNTVsLTEyIDYwMGgtNTV6TTcxMCAwaDQ1bDE1IDY1MGgtNTV6Ii8+PHBhdGggZD0ibS0zNSAyNTAgOTAtMjIwIDEwMCAyMjB6bS0xMCAxNjAgMTAwLTIzMCAxMDAgMjMwem03MDAtMTYwTDc3MCAxMGwxMjAgMjQwem0tMTAgMTkwIDEyMC0yNTAgMTI1IDI1MHpNOTAgNjUwbDcwLTE3MCA3NSAxNzB6bTYyMCAxMTAgNzUtMTgwIDg1IDE4MHoiLz48L2c+PHBhdGggZD0iTTAgMTYwMFYxMTkwcTE4MC0xNDAgMzMwLTcwdDIyMC03MHExMjAtMTYwIDM1MC0yMTB2NzYwWiIgZmlsbD0iIzI0NGQzMiIvPjxwYXRoIGQ9Ik0yODUgMTYwMHExMTAtMjQwIDE5MC0zNTUgMTA1LTE1MCAxNS0yNDUtNjUtNzUgMTUtMTUwIDk1LTk1IDM5NS0xNTVsMCAxNTBxLTIyNSA0NS0yODAgMTI1IDEwMCAxMzAgMTAgMjcwLTc1IDEyMC05NSAzNjBaIiBmaWxsPSJ1cmwoI3JvYWQpIiBzdHJva2U9IiNlMWQ3YjYiIHN0cm9rZS13aWR0aD0iMTIiLz48cGF0aCBkPSJNMzk1IDE2MDBxMTEwLTI0MCAxODAtMzU1IDgwLTE0MCAwLTI0NS01MC03NSAxNS0xNTAgODAtODUgMzEwLTEzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFjZjY0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1kYXNoYXJyYXk9IjM0IDI0Ii8+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIxNjAwIiBmaWxsPSJ1cmwoI3NoYWRlKSIvPjwvc3ZnPg==") center center/cover no-repeat!important;
+ color:#fff3d4!important;text-align:left!important;
+}
+#menu:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d24151c 0%,#10261922 48%,#07190c77 100%);pointer-events:none;z-index:0}
+#menu>*{position:relative!important;z-index:1!important;width:auto!important;max-width:none!important;margin:0!important}
+#menu h1{width:min(72vw,390px)!important;margin:24px 0 0 0!important;text-align:left!important;filter:drop-shadow(0 5px 2px #172012aa)}
+#menu h1 svg{max-height:132px!important}
+#aktuell{color:#fff4d8!important;background:#14291dcc!important;border:1px solid #e8d5a477!important;border-radius:12px!important;padding:9px 14px!important;font-size:16px!important;text-shadow:0 2px 3px #000!important;box-shadow:0 4px 12px #0003!important}
+#geld{position:absolute!important;top:calc(18px + env(safe-area-inset-top,0px))!important;right:78px!important;left:auto!important;width:auto!important;min-width:100px;padding:9px 14px!important;border:3px solid #99611e!important;border-radius:15px!important;background:linear-gradient(#fff0a8,#f2a72c)!important;color:#4b2b0d!important;font-size:21px!important;box-shadow:0 4px 0 #593813,inset 0 2px 0 #fff9!important;text-align:center!important}
+#menu details{position:absolute!important;top:calc(18px + env(safe-area-inset-top,0px))!important;right:14px!important;width:52px!important;height:52px!important;overflow:hidden!important;border:3px solid #76502b!important;border-radius:14px!important;background:#fff0c9!important;box-shadow:0 4px 0 #4e321b!important;text-align:center!important}
+#menu details summary{list-style:none!important;padding:8px 0!important;color:#4d321b!important;font-size:0!important}
+#menu details summary:before{content:"⚙";font-size:27px}
+#menu details[open]{width:min(300px,calc(100vw - 28px))!important;height:auto!important;max-height:70vh!important;overflow:auto!important;z-index:8!important;text-align:left!important;padding-bottom:10px}
+#menu details[open] summary{font-size:0!important;text-align:right!important;padding:6px 12px!important}
+#menu details[open] summary:before{content:"Einstellungen";font-size:18px}
+#menu details label{display:block!important;width:auto!important;margin:8px 12px!important;color:#513317!important}
+#menu details input,#menu details select{background:#fff8e9!important;color:#352719!important;border:1px solid #a87b45!important}
+#kacheln{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:min(270px,76vw)!important;margin-top:8px!important}
+#kacheln button{display:flex!important;align-items:center!important;gap:12px!important;justify-content:flex-start!important;width:100%!important;min-height:62px!important;padding:8px 14px!important;border:3px solid #8b5a2a!important;border-radius:17px!important;background:linear-gradient(180deg,#fff3d4,#e8c995)!important;color:#493019!important;font-size:22px!important;text-align:left!important;text-shadow:0 1px #fff9!important;box-shadow:0 5px 0 #56391f,inset 0 2px 0 #fff!important}
+#kacheln button:before{display:inline-grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#a9bd8b;color:#213b28;font-size:25px;box-shadow:inset 0 2px 4px #fff8}
+#laden:before{content:"▣"} #auf:before{content:"⚒"} #rauf:before{content:"★"} #sauf:before{content:"♧"}
+#los{display:flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;width:min(350px,78vw)!important;min-height:88px!important;margin-top:auto!important;padding:12px 18px!important;border:4px solid #a96713!important;border-radius:23px!important;background:linear-gradient(#ffe96c,#ffb500 58%,#e98700)!important;color:#fff!important;font-size:clamp(27px,7vw,42px)!important;text-shadow:0 3px 0 #9c4c08,0 0 8px #fff9!important;box-shadow:0 8px 0 #70430e,inset 0 3px 0 #fff9!important}
+#los:active,#kacheln button:active{transform:translateY(3px)!important;box-shadow:0 2px 0 #56391f!important}
+@media (orientation:landscape){#menu{padding-left:clamp(22px,5vw,70px)!important}#menu h1{width:300px!important;margin-top:6px!important}#menu h1 svg{max-height:95px!important}#kacheln{width:245px!important;gap:7px!important}#kacheln button{min-height:52px!important}#los{position:absolute!important;right:5vw!important;bottom:5vh!important;width:300px!important}}
+</style>
 </head>
 <body>
 <div id="menu">
@@ -292,7 +324,6 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 <button data-k="b" data-t="brake">Bremse</button><button data-k="g" data-t="gas">Gas</button>
 </div>
 <script src="three.min.js"></script>
-<script src="physics.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const STRECKEN=[
@@ -363,7 +394,65 @@ for(const b of document.querySelectorAll('[data-k]')){
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('neu').onclick=e=>{reset();e.target.blur()};
 const isWall=i=>WALLS.some(([a,b])=>i>=a&&i<=b)||nr===0&&BRUECKEN.some(f=>Math.abs(i-Math.round(f*N))<=7);
-function step(dt){ physicsStep(dt); }
+function step(dt){
+ if(done){car.v*=Math.exp(-3*dt)}else if(keys.g)going=true;
+ let near=1e9,n=0;
+ T.forEach((p,i)=>{const d=Math.hypot(p[0]-car.x,p[1]-car.y);if(d<near){near=d;n=i}});
+ const grass=near>W/2;
+ // Automatikgetriebe: jeder Gang hat eigene Höchstgeschwindigkeit und Zugkraft
+ const hat=i=>deck.includes(i),B=boden(n);
+ let grip=grass?5:B.grip;
+ if(hat(5))grip*=1.4;if(hat(6)&&(B===BODEN.eis||B===BODEN.schnee))grip*=2.5;
+ const halt=.55+Math.min(10,grip)*.045,motor=hat(7)?1.2:1;
+ grip*=AUTOS[autoNr][5];
+ const TOP=[90,150,215,285,355].map(v=>v*AUTOS[autoNr][3]*(hat(7)?1.06:1)*(hat(4)?1.03:1)),ZUG=[190,150,115,88,66].map(v=>v*AUTOS[autoNr][4]*motor*halt),gas=keys.g&&!done,u=Math.abs(car.v);
+ car.shift=Math.max(0,car.shift-dt);
+ const rpm=u/TOP[car.g];
+ if(rpm>.95&&car.g<4&&gas){car.g++;car.shift=.3}
+ else if(car.g>0&&u<TOP[car.g-1]*.7){car.g--;car.shift=.12}
+ if(gas&&!car.shift&&rpm<1)car.v+=ZUG[car.g]*(.65+.35*Math.sin(Math.PI*Math.min(1,.15+rpm*.8)))*dt;
+ if(keys.b)car.v-=(car.v>0?(hat(8)?420:300)*halt:80)*dt;
+ const res=(14+.00025*u*u+(gas?0:35*rpm*(1-car.g*.15)))*dt;
+ if(!(car.shift&&gas&&!keys.b))car.v-=Math.sign(car.v)*Math.min(u,res);
+ if(grass)car.v*=Math.exp(-(hat(9)?.6:1.4)*dt);
+ else if(!hat(9))car.v*=Math.exp(-B.zug*dt*Math.min(1,u/200));
+ // Lenken kostet Tempo, Spoiler helfen dagegen
+ if(u>60)car.v*=Math.exp(-.24*Math.abs(car.st)*(hat(4)?.2:hat(3)?.45:1)*dt);
+ car.v=Math.max(-60,car.v);
+ const want=.5*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
+ // Einschlag läuft weich zum Ziel; Gegenlenken und Loslassen gehen schneller
+ const rate=(!want||want*car.st<0?8:4.5)*dt;
+ car.st+=Math.max(-rate,Math.min(rate,want-car.st));
+ // Asphalt lenkt etwas direkter, bei hohem Tempo wird es ruhiger
+ const lenkung=2.5*(grass?1:B===BODEN.asphalt?1.32:[BODEN.schnee,BODEN.sand,BODEN.schotter].includes(B)?1.1:1)/(1+Math.max(0,Math.abs(car.v)-180)/700);
+ car.a+=car.st*lenkung*dt*Math.max(-1,Math.min(1,car.v/90));
+ if(boost>0&&!done)boost-=dt;
+ // Wenig Haftung: das Auto rutscht der Lenkung hinterher
+ const quer=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
+ car.va+=quer*Math.min(1,grip*dt);
+ // Bergauf bremst, bergab schiebt
+ if(Math.abs(car.v)>5&&!done)car.v-=190*steigung(car.y)*Math.sin(car.va)*dt;
+ const quergefaelle=steigung(car.y)*Math.cos(car.a),rutsch=quergefaelle*Math.min(1,Math.abs(car.v)/60)*Math.min(110,260/grip)*dt;
+ car.x+=Math.sin(car.a)*rutsch;car.y-=Math.cos(car.a)*rutsch;
+ car.x+=Math.cos(car.va)*car.v*schub()*dt;
+ car.y+=Math.sin(car.va)*car.v*schub()*dt;
+ if(going&&!done)time+=dt;
+ let m=0,md=1e9;
+ T.forEach((p,i)=>{const d=Math.hypot(p[0]-car.x,p[1]-car.y);if(d<md){md=d;m=i}});
+ if(md>W/2+23){
+  const p=T[m],f=(W/2+23)/md;
+  car.x=p[0]+(car.x-p[0])*f;car.y=p[1]+(car.y-p[1])*f;car.v*=.97;
+ }
+ // Fortschritt zählt nur auf der Strecke, damit Abkürzen nichts bringt
+ if(!grass&&Math.abs(n-idx)<25){
+  idx=n;
+  while(stufe<9&&(idx-8)/(END-8)*10>=stufe+1){stufe++;muenzen+=stufe*2;verdient+=stufe*2;sichern()}
+  if(idx>=END&&!done){
+   done=true;lastLap=time;muenzen+=100;verdient+=100;sichern();setTimeout(zeigeErgebnis,900);
+   if(!best||time<best){best=time;try{localStorage.setItem('zeit_'+STRECKEN[kurs].id,best)}catch(e){}}
+  }
+ }
+}
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setSize(600,800,false);
 R.shadowMap.enabled=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
 function noise(base,rx,ry){
@@ -1328,17 +1417,8 @@ language();lagerZeigen();pick(+get('auto',0));
 let prev=0;
 const hochkant=matchMedia('(orientation:portrait) and (pointer:coarse)');
 reset();
-requestAnimationFrame(function loop(t){
- const dt=Math.min(.033,(t-prev)/1000||0);prev=t;
- try{
-  if($('menu').hidden&&$('ergebnis').hidden&&!hochkant.matches)step(dt);
-  else for(const k in keys)keys[k]=false;
-  draw();
- }catch(err){console.error('Vortex-Spielschleife:',err);}
- requestAnimationFrame(loop);
-});
+requestAnimationFrame(function loop(t){const dt=Math.min(.033,(t-prev)/1000||0);prev=t;if($('menu').hidden&&$('ergebnis').hidden&&!hochkant.matches)step(dt);else for(const k in keys)keys[k]=false;draw();requestAnimationFrame(loop)});
 </script>
-
 <script>
 // Eigene Vektor-Symbole statt Emojis (24×24)
 (()=>{
