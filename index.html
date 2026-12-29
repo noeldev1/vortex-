@@ -238,37 +238,34 @@ body:has(#menu:not([hidden])) :is(#wrap,#hud,#dash,#pad,#nitro,#drehen){visibili
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lapblitz">
 <script src="config.js"></script><script src="rangliste.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
-<style id="lapblitz-redwood-menu">
-/* LAPBLITZ – Waldstrecken-Hauptmenü Redesign */
-#menu{
- position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important;
- display:flex!important;flex-direction:column!important;align-items:flex-start!important;
- justify-content:flex-start!important;gap:12px!important;
- padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))!important;
- background:#294a36 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTYwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYzlkNCIvPjxzdG9wIG9mZnNldD0iLjQyIiBzdG9wLWNvbG9yPSIjZDRkN2IxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzE1ODNkIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InJvYWQiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzY2NzE3NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM0M2MzZCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzaGFkZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTMyOTFjIiBzdG9wLW9wYWNpdHk9Ii4wNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMjMxOCIgc3RvcC1vcGFjaXR5PSIuNTgiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjE2MDAiIGZpbGw9InVybCgjc2t5KSIvPjxwYXRoIGQ9Ik0wIDY0MCAxMzAgMzYwIDI2MCA1NjAgNDMwIDI4MCA2MTAgNTUwIDc3MCAzMzAgOTAwIDU4MFYxMDUwSDBaIiBmaWxsPSIjNzE4ZDgzIi8+PHBhdGggZD0iTTAgNzkwIDE4MCA1MDAgMzUwIDcwMCA1NDAgNDMwIDczMCA2OTAgOTAwIDUxMFYxMjAwSDBaIiBmaWxsPSIjM2U2NzRkIi8+PGcgZmlsbD0iIzE3M2QyYiI+PHBhdGggZD0iTTAgMGgxMDVsLTEwIDkwMEgwek04MDAgMGgxMDB2OTIwSDgyMHpNMTQ1IDBoNTVsLTEyIDYwMGgtNTV6TTcxMCAwaDQ1bDE1IDY1MGgtNTV6Ii8+PHBhdGggZD0ibS0zNSAyNTAgOTAtMjIwIDEwMCAyMjB6bS0xMCAxNjAgMTAwLTIzMCAxMDAgMjMwem03MDAtMTYwTDc3MCAxMGwxMjAgMjQwem0tMTAgMTkwIDEyMC0yNTAgMTI1IDI1MHpNOTAgNjUwbDcwLTE3MCA3NSAxNzB6bTYyMCAxMTAgNzUtMTgwIDg1IDE4MHoiLz48L2c+PHBhdGggZD0iTTAgMTYwMFYxMTkwcTE4MC0xNDAgMzMwLTcwdDIyMC03MHExMjAtMTYwIDM1MC0yMTB2NzYwWiIgZmlsbD0iIzI0NGQzMiIvPjxwYXRoIGQ9Ik0yODUgMTYwMHExMTAtMjQwIDE5MC0zNTUgMTA1LTE1MCAxNS0yNDUtNjUtNzUgMTUtMTUwIDk1LTk1IDM5NS0xNTVsMCAxNTBxLTIyNSA0NS0yODAgMTI1IDEwMCAxMzAgMTAgMjcwLTc1IDEyMC05NSAzNjBaIiBmaWxsPSJ1cmwoI3JvYWQpIiBzdHJva2U9IiNlMWQ3YjYiIHN0cm9rZS13aWR0aD0iMTIiLz48cGF0aCBkPSJNMzk1IDE2MDBxMTEwLTI0MCAxODAtMzU1IDgwLTE0MCAwLTI0NS01MC03NSAxNS0xNTAgODAtODUgMzEwLTEzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFjZjY0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1kYXNoYXJyYXk9IjM0IDI0Ii8+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIxNjAwIiBmaWxsPSJ1cmwoI3NoYWRlKSIvPjwvc3ZnPg==") center center/cover no-repeat!important;
- color:#fff3d4!important;text-align:left!important;
-}
-#menu:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d24151c 0%,#10261922 48%,#07190c77 100%);pointer-events:none;z-index:0}
-#menu>*{position:relative!important;z-index:1!important;width:auto!important;max-width:none!important;margin:0!important}
-#menu h1{width:min(72vw,390px)!important;margin:24px 0 0 0!important;text-align:left!important;filter:drop-shadow(0 5px 2px #172012aa)}
-#menu h1 svg{max-height:132px!important}
-#aktuell{color:#fff4d8!important;background:#14291dcc!important;border:1px solid #e8d5a477!important;border-radius:12px!important;padding:9px 14px!important;font-size:16px!important;text-shadow:0 2px 3px #000!important;box-shadow:0 4px 12px #0003!important}
-#geld{position:absolute!important;top:calc(18px + env(safe-area-inset-top,0px))!important;right:78px!important;left:auto!important;width:auto!important;min-width:100px;padding:9px 14px!important;border:3px solid #99611e!important;border-radius:15px!important;background:linear-gradient(#fff0a8,#f2a72c)!important;color:#4b2b0d!important;font-size:21px!important;box-shadow:0 4px 0 #593813,inset 0 2px 0 #fff9!important;text-align:center!important}
-#menu details{position:absolute!important;top:calc(18px + env(safe-area-inset-top,0px))!important;right:14px!important;width:52px!important;height:52px!important;overflow:hidden!important;border:3px solid #76502b!important;border-radius:14px!important;background:#fff0c9!important;box-shadow:0 4px 0 #4e321b!important;text-align:center!important}
-#menu details summary{list-style:none!important;padding:8px 0!important;color:#4d321b!important;font-size:0!important}
-#menu details summary:before{content:"⚙";font-size:27px}
-#menu details[open]{width:min(300px,calc(100vw - 28px))!important;height:auto!important;max-height:70vh!important;overflow:auto!important;z-index:8!important;text-align:left!important;padding-bottom:10px}
-#menu details[open] summary{font-size:0!important;text-align:right!important;padding:6px 12px!important}
-#menu details[open] summary:before{content:"Einstellungen";font-size:18px}
-#menu details label{display:block!important;width:auto!important;margin:8px 12px!important;color:#513317!important}
-#menu details input,#menu details select{background:#fff8e9!important;color:#352719!important;border:1px solid #a87b45!important}
-#kacheln{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:min(270px,76vw)!important;margin-top:8px!important}
-#kacheln button{display:flex!important;align-items:center!important;gap:12px!important;justify-content:flex-start!important;width:100%!important;min-height:62px!important;padding:8px 14px!important;border:3px solid #8b5a2a!important;border-radius:17px!important;background:linear-gradient(180deg,#fff3d4,#e8c995)!important;color:#493019!important;font-size:22px!important;text-align:left!important;text-shadow:0 1px #fff9!important;box-shadow:0 5px 0 #56391f,inset 0 2px 0 #fff!important}
-#kacheln button:before{display:inline-grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#a9bd8b;color:#213b28;font-size:25px;box-shadow:inset 0 2px 4px #fff8}
-#laden:before{content:"▣"} #auf:before{content:"⚒"} #rauf:before{content:"★"} #sauf:before{content:"♧"}
-#los{display:flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;width:min(350px,78vw)!important;min-height:88px!important;margin-top:auto!important;padding:12px 18px!important;border:4px solid #a96713!important;border-radius:23px!important;background:linear-gradient(#ffe96c,#ffb500 58%,#e98700)!important;color:#fff!important;font-size:clamp(27px,7vw,42px)!important;text-shadow:0 3px 0 #9c4c08,0 0 8px #fff9!important;box-shadow:0 8px 0 #70430e,inset 0 3px 0 #fff9!important}
-#los:active,#kacheln button:active{transform:translateY(3px)!important;box-shadow:0 2px 0 #56391f!important}
-@media (orientation:landscape){#menu{padding-left:clamp(22px,5vw,70px)!important}#menu h1{width:300px!important;margin-top:6px!important}#menu h1 svg{max-height:95px!important}#kacheln{width:245px!important;gap:7px!important}#kacheln button{min-height:52px!important}#los{position:absolute!important;right:5vw!important;bottom:5vh!important;width:300px!important}}
+<style id="redwood">
+/* Redwood-Look für Menü und alle Unterseiten */
+#menu,#shop,#werkstatt,#rang,#strecken{--bg:#1d3527;--card:#fff0d2;--fg:#3a2614;--dim:#80633f}
+#shop,#werkstatt,#rang,#strecken{background:linear-gradient(160deg,#2b4c37,#132419)!important;color:#fff3d4}
+:is(#shop,#werkstatt,#rang,#strecken) :is(h1,h2,p,small.hinweis,label){color:#fff3d4}
+:is(#menu,#shop,#werkstatt,#rang,#strecken) button:not(.kt):not(#los){background:#fff0d2;color:#3a2614;border:2px solid #a9783f;border-radius:14px;box-shadow:0 4px 0 #56391f;text-shadow:none}
+:is(#shop,#werkstatt,#rang,#strecken) button[aria-pressed=true]:not(.kt),#gratis{background:#ffb627!important;color:#3a2614!important;border-color:#ffe08a!important}
+#kisten button:not(.kt){color:#3a2614}
+#menu:not([hidden]){position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,340px) minmax(0,320px);justify-content:space-between;align-content:safe center;align-items:start;gap:7px 24px;overflow:auto;
+ padding:calc(12px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));
+ background:#294a36 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMTYwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYzlkNCIvPjxzdG9wIG9mZnNldD0iLjQyIiBzdG9wLWNvbG9yPSIjZDRkN2IxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzE1ODNkIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InJvYWQiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzY2NzE3NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzM0M2MzZCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzaGFkZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTMyOTFjIiBzdG9wLW9wYWNpdHk9Ii4wNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMjMxOCIgc3RvcC1vcGFjaXR5PSIuNTgiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjE2MDAiIGZpbGw9InVybCgjc2t5KSIvPjxwYXRoIGQ9Ik0wIDY0MCAxMzAgMzYwIDI2MCA1NjAgNDMwIDI4MCA2MTAgNTUwIDc3MCAzMzAgOTAwIDU4MFYxMDUwSDBaIiBmaWxsPSIjNzE4ZDgzIi8+PHBhdGggZD0iTTAgNzkwIDE4MCA1MDAgMzUwIDcwMCA1NDAgNDMwIDczMCA2OTAgOTAwIDUxMFYxMjAwSDBaIiBmaWxsPSIjM2U2NzRkIi8+PGcgZmlsbD0iIzE3M2QyYiI+PHBhdGggZD0iTTAgMGgxMDVsLTEwIDkwMEgwek04MDAgMGgxMDB2OTIwSDgyMHpNMTQ1IDBoNTVsLTEyIDYwMGgtNTV6TTcxMCAwaDQ1bDE1IDY1MGgtNTV6Ii8+PHBhdGggZD0ibS0zNSAyNTAgOTAtMjIwIDEwMCAyMjB6bS0xMCAxNjAgMTAwLTIzMCAxMDAgMjMwem03MDAtMTYwTDc3MCAxMGwxMjAgMjQwem0tMTAgMTkwIDEyMC0yNTAgMTI1IDI1MHpNOTAgNjUwbDcwLTE3MCA3NSAxNzB6bTYyMCAxMTAgNzUtMTgwIDg1IDE4MHoiLz48L2c+PHBhdGggZD0iTTAgMTYwMFYxMTkwcTE4MC0xNDAgMzMwLTcwdDIyMC03MHExMjAtMTYwIDM1MC0yMTB2NzYwWiIgZmlsbD0iIzI0NGQzMiIvPjxwYXRoIGQ9Ik0yODUgMTYwMHExMTAtMjQwIDE5MC0zNTUgMTA1LTE1MCAxNS0yNDUtNjUtNzUgMTUtMTUwIDk1LTk1IDM5NS0xNTVsMCAxNTBxLTIyNSA0NS0yODAgMTI1IDEwMCAxMzAgMTAgMjcwLTc1IDEyMC05NSAzNjBaIiBmaWxsPSJ1cmwoI3JvYWQpIiBzdHJva2U9IiNlMWQ3YjYiIHN0cm9rZS13aWR0aD0iMTIiLz48cGF0aCBkPSJNMzk1IDE2MDBxMTEwLTI0MCAxODAtMzU1IDgwLTE0MCAwLTI0NS01MC03NSAxNS0xNTAgODAtODUgMzEwLTEzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFjZjY0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1kYXNoYXJyYXk9IjM0IDI0Ii8+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIxNjAwIiBmaWxsPSJ1cmwoI3NoYWRlKSIvPjwvc3ZnPg==") center/cover;color:#fff3d4;text-align:left;width:100%;max-width:none}
+#menu>*{grid-column:1;margin:0!important;width:100%;max-width:none}
+#menu h1{filter:drop-shadow(0 4px 2px #172012aa)}#menu h1 svg{display:block;max-height:min(100px,21vh)!important}#menu h1{line-height:0}
+#menu>button:not(#los){grid-column:2;grid-row:1;align-self:end;min-height:44px}
+#menu>p:not(#geld){font-size:14px!important;background:#14291dd9;border-radius:12px;padding:8px 12px;color:#fff4d8!important}
+#menu>p:empty{display:none}
+#kacheln{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+#kacheln button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;padding:4px 12px;font-size:19px}
+#kacheln .ic{width:30px!important;height:30px!important;margin:0!important}
+#menu #los{grid-column:2;grid-row:2/span 3;align-self:end;min-height:92px;font-size:32px;border-radius:20px;border:3px solid #ffe08a;background:linear-gradient(#ffc83d,#f08a12);color:#fff;text-shadow:0 2px 0 #8a4a10;box-shadow:0 6px 0 #56391f}
+#menu #los:active,#menu #kacheln button:active{translate:0 3px;box-shadow:0 1px 0 #56391f}
+#menu #geld{position:absolute;top:calc(12px + env(safe-area-inset-top,0px))!important;right:84px!important;width:auto;min-width:80px;text-align:center;line-height:30px;background:#ffc83d;border:2px solid #ffe08a;border-radius:14px}
+#menu details{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:22px;width:52px;background:#fff0d2;border:2px solid #a9783f;border-radius:14px;color:#3a2614;z-index:2}
+#menu details summary{list-style:none;font-size:0;text-align:center;padding:6px}
+#menu details summary::before{content:"⚙";font-size:28px}
+#menu details[open]{width:min(290px,calc(100vw - 30px));max-height:calc(100% - 24px);overflow:auto}
+#menu details label{display:block;margin:8px 12px}
+@media (max-width:600px){#menu:not([hidden]){grid-template-columns:1fr;align-content:start}#menu #los{grid-column:1;grid-row:auto}}
 </style>
 </head>
 <body>
@@ -429,7 +426,11 @@ function step(dt){
  if(boost>0&&!done)boost-=dt;
  // Wenig Haftung: das Auto rutscht der Lenkung hinterher
  const quer=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
- car.va+=quer*Math.min(1,grip*dt);
+ const tempo_=Math.abs(car.v),halten=grip/(1+Math.max(0,tempo_-130)/140)*(grip<9?.75:1)*(keys.b&&Math.abs(car.st)>.1&&tempo_>110?.4:1);
+ car.va+=quer*Math.min(1,halten*dt);
+ const schraeg=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
+ if(Math.abs(schraeg)>.7)car.va+=schraeg-Math.sign(schraeg)*.7;
+ car.v*=Math.exp(-.25*Math.abs(schraeg)*dt); // Driften kostet etwas Tempo
  // Bergauf bremst, bergab schiebt
  if(Math.abs(car.v)>5&&!done)car.v-=190*steigung(car.y)*Math.sin(car.va)*dt;
  const quergefaelle=steigung(car.y)*Math.cos(car.a),rutsch=quergefaelle*Math.min(1,Math.abs(car.v)/60)*Math.min(110,260/grip)*dt;
@@ -820,7 +821,7 @@ function draw(){
  anpassen();
  const c=$('c'),bw=c.clientWidth,bh=c.clientHeight,pr=Math.min(schaerfe,devicePixelRatio||1);
  if(c.width!==Math.floor(bw*pr)||c.height!==Math.floor(bh*pr)){R.setPixelRatio(pr);R.setSize(bw,bh,false);cam.aspect=bw/bh;cam.fov=bw>bh?55:65;cam.updateProjectionMatrix()}
- car.ca+=(car.a-car.ca)*.1;
+ car.ca+=(car.va+Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va))*.35-car.ca)*.1; // Kamera folgt der Fahrtrichtung, so sieht man den Drift
  const dx=Math.cos(car.ca),dz=Math.sin(car.ca);
  const hh=hoehe(car.y);fleck.position.set(car.x,hh+1,car.y);fleck.rotation.set(0,-car.a,Math.atan(steigung(car.y)*Math.sin(car.a)),'YZX');auto.position.set(car.x,hh,car.y);auto.rotation.set(-Math.atan(steigung(car.y)*Math.cos(car.a)),-car.a,Math.atan(steigung(car.y)*Math.sin(car.a)),'YZX');
  for(const r of raeder){r.dreh.rotation.z-=car.v*.003;if(r.vorn)r.lenk.rotation.y=-car.st*.4}
