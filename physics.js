@@ -23,14 +23,14 @@ function physicsStep(dt){
  // ab Gang 2 fällt die Zugkraft stufenweise ab. So schießt das Auto
  // nicht innerhalb weniger Sekunden auf Höchstgeschwindigkeit.
  const TOP=[72,132,198,265,335].map(v=>v*1.05*AUTOS[autoNr][3]*(hat(7)?1.06:1)*(hat(4)?1.03:1));
- const ZUG=[118,76,53,37,26].map(v=>v*1.05*AUTOS[autoNr][4]*motor);
+ const ZUG=[118,76,53,37,26].map(v=>v*1.55*AUTOS[autoNr][4]*motor);
  const gas=keys.g&&!done,brake=keys.b&&!done;
  const eis=B===BODEN.eis&&!grass,vorher=car.v;
  // Durchdrehende Reifen laden sich auf Eis auf; auf griffigem Belag gibt das einen kleinen Schub.
  if(eis){if(gas&&car.v>20)car.spin=Math.min(1,(car.spin||0)+dt*.8)}
  else{if(!grass&&car.spin>.25&&gas)car.schubRest=car.spin*40;car.spin=0}
  if(grass)car.schubRest=0;
- const want=.5*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
+ const want=.4*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
  const steps=Math.max(1,Math.ceil(dt/(1/120))),h=dt/steps;
  for(let j=0;j<steps;j++){
   const speed=Math.abs(car.v),gear=Math.max(0,Math.min(4,car.g));

@@ -648,6 +648,7 @@ for(const o of nr===1?[]:[-W/2-30,W/2+30]){
  for(const y of[5,10.5]){const m=ribbon(0,N-1,o,y,o,y+2.2,'#a96f42');m.castShadow=true}
 }
 if(pfosten.length)viele(new THREE.BoxGeometry(3,15,3),pfosten);
+{const l=[];for(let i=1;i<N;i+=2)for(const o of[-W/2-6,W/2+6]){const q=side(i,o);l.push([q[0],4,q[1],i%4===1?'#ffffff':'#e5484d'])}viele(new THREE.BoxGeometry(1.6,8,1.6),l)}
 [redwood,canyon,bergpass][nr]();
 // Schneewehen bzw. Böschungen hinter dem Zaun
 for(const v of nr?[]:[-1,1]){const f=['#86c25a','#e8b56f','#e9ecfa'][nr],a=v*(W/2+40),b=v*(W/2+62),c=v*(W/2+92);ribbon(0,N-1,a,0,b,11,f);ribbon(0,N-1,b,11,c,0,f)}
@@ -767,6 +768,15 @@ function anpassen(){
  if(bilderzahl/(jetzt-messung)*1000<45&&schaerfe>.75)schaerfe-=.25;
  bilderzahl=0;messung=jetzt;
 }
+const linien=document.createElement('canvas');linien.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';$('c').after(linien);
+function fahrtlinien(t){
+ const w=linien.clientWidth,h=linien.clientHeight,k=linien.getContext('2d');
+ if(linien.width!==w||linien.height!==h){linien.width=w;linien.height=h}
+ k.clearRect(0,0,w,h);if(t<.3)return;
+ const mx=w/2,my=h*.46,R=Math.hypot(mx,my);k.lineCap='round';
+ for(let i=0;i<(t-.3)*60;i++){const a=Math.random()*6.283,r=R*(.5+Math.random()*.45),l=R*(.08+t*.22);
+  k.strokeStyle=`rgba(255,255,255,${(.12+Math.random()*.22)*t})`;k.lineWidth=1+Math.random()*2;k.beginPath();k.moveTo(mx+Math.cos(a)*r,my+Math.sin(a)*r);k.lineTo(mx+Math.cos(a)*(r+l),my+Math.sin(a)*(r+l));k.stroke()}
+}
 function draw(){
  if(['menu','shop','werkstatt','rang','strecken'].some(id=>!$(id).hidden)){bilderzahl=0;messung=performance.now();return}
  anpassen();
@@ -805,7 +815,13 @@ function draw(){
    return{x,z,ende,lauf};
   });
  }
- cam.position.set(car.x-dx*100,Math.max(hoehe(car.y-dz*100),hh-20)+62,car.y-dz*100);cam.lookAt(car.x+dx*60,hoehe(car.y+dz*60)+17,car.y+dz*60);
+ const rausch=$('menu').hidden?Math.min(1,Math.abs(car.v)*schub()/260):0;draw.tempo=(draw.tempo||0)+(rausch-(draw.tempo||0))*.08;
+ const tg=draw.tempo,hinten=100-38*tg,weit=(cam.aspect>1?55:65)+42*tg;
+ if(Math.abs(cam.fov-weit)>.05){cam.fov=weit;cam.updateProjectionMatrix()}
+ cam.position.set(car.x-dx*hinten,Math.max(hoehe(car.y-dz*hinten),hh-20)+62-28*tg,car.y-dz*hinten);
+ cam.position.x+=(Math.random()-.5)*tg*tg*1.3;cam.position.y+=(Math.random()-.5)*tg*tg*1.6;
+ cam.lookAt(car.x+dx*60,hoehe(car.y+dz*60)+17-5*tg,car.y+dz*60);
+ fahrtlinien(tg);
  const wer=$('name').value.trim()||L.driver;if(wer!==schildText){
   schildText=wer;const k=schildBild.getContext('2d');k.clearRect(0,0,256,64);k.font='800 34px system-ui';k.textAlign='center';k.lineWidth=8;k.lineJoin='round';k.strokeStyle='#111';k.strokeText(wer,128,44);k.fillStyle='#ffc21f';k.fillText(wer,128,44);schild.material.map.needsUpdate=true;
  }
@@ -1499,7 +1515,7 @@ $('neu').onclick=e=>{e.target.blur?.();going&&!done?zeigeErgebnis():reset()};
 </script>
 
 <script>
-ton=()=>{}; // Sounds sind vorerst ausgebaut
+var ton_=0; // Sounds folgen am Ende der Seite
 </script>
 <style>*{touch-action:manipulation}#wrap,#pad,#pad button,#nitro{touch-action:none}#tabs,#wahl{grid-template-columns:repeat(3,1fr)!important}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}</style>
@@ -1590,6 +1606,69 @@ for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListe
  document.addEventListener('touchend',e=>{const t=Date.now(),schnell=t-zuletzt<350;zuletzt=t;
   if(!schnell||e.target.closest?.('input,select,summary,label')||!e.cancelable)return;
   e.preventDefault();const k=e.target.closest?.('button');if(k&&!k.closest('#pad'))k.click()},{passive:false});
+})();
+</script>
+<script>
+// Sounds: Motor, Reifen, Wind und Effekte werden live berechnet
+(()=>{
+let ac,aus,m,ger,an=true,alterGang=0,warGas=false,warBoost=false,warFertig=false,stoss=0,vAlt=0;
+try{an=localStorage.getItem('klang')!=='0'}catch(e){}
+function puffer(sek,fn){const b=ac.createBuffer(1,Math.round(ac.sampleRate*sek),ac.sampleRate);fn(b.getChannelData(0),ac.sampleRate);return b}
+// Motorschleife aus einzelnen Zündungen (4 Zylinder, leicht ungleich) mit Auspuff-Resonanz
+function motorklang(){return puffer(1,(d,r)=>{
+ const takt=r/40,staerke=[1,.72,.9,.66];
+ for(let z=0;z<40;z++){const a=staerke[z%4]*(.9+Math.random()*.2),start=Math.round(z*takt);
+  for(let i=0;i<takt*2.2;i++){const t=i/r;d[(start+i)%d.length]+=a*Math.exp(-t*85)*(Math.sin(6.283*95*t)+.55*Math.sin(6.283*190*t)+.25*Math.sin(6.283*430*t)+(Math.random()-.5)*.9*Math.exp(-t*200))}}
+ let max=0;for(const x of d)max=Math.max(max,Math.abs(x));for(let i=0;i<d.length;i++)d[i]/=max;
+})}
+function start(){
+ if(ac){if(ac.state!=='running')ac.resume();return}
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+ const presse=ac.createDynamicsCompressor();aus=ac.createGain();aus.gain.value=an?.9:0;aus.connect(presse).connect(ac.destination);
+ ger=puffer(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
+ const schleife=(buf,typ,hz,q)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;s.loop=true;f.type=typ;f.frequency.value=hz;f.Q.value=q;g.gain.value=0;s.connect(f).connect(g).connect(aus);s.start();return{s,f,g}};
+ m={motor:schleife(motorklang(),'lowpass',900,1.2),ansaug:schleife(ger,'bandpass',600,1.5),roll:schleife(ger,'bandpass',900,.7),quietsch:schleife(ger,'bandpass',1150,14),wind:schleife(ger,'lowpass',600,.4)};
+}
+function spiel(hz,wann,dauer,laut=.15,form='sine',ziel){
+ if(!ac||!an)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wann;o.type=form;o.frequency.setValueAtTime(hz,t);if(ziel)o.frequency.exponentialRampToValueAtTime(ziel,t+dauer);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(laut,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dauer);o.connect(g).connect(aus);o.start(t);o.stop(t+dauer+.05);
+}
+function zisch(von,nach,dauer,laut,q=1){
+ if(!ac||!an)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=ger;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(von,t);f.frequency.exponentialRampToValueAtTime(nach,t+dauer);
+ g.gain.setValueAtTime(laut,t);g.gain.exponentialRampToValueAtTime(.0001,t+dauer);s.connect(f).connect(g).connect(aus);s.start(t,Math.random());s.stop(t+dauer);
+}
+ton=(hz,wann,dauer)=>{start();spiel(hz,wann,dauer);spiel(hz*2,wann,dauer*.6,.04)};
+addEventListener('pointerdown',e=>{start();const b=e.target.closest&&e.target.closest('button,summary');if(!b||b.disabled||b.closest('#pad')||b.id==='nitro')return;
+ if(b.id==='los'){spiel(523,0,.12);spiel(784,.09,.22)}else{spiel(1500,0,.035,.08,'triangle',700);zisch(3000,1800,.03,.12)}},true);
+addEventListener('keydown',start,true);
+const knopf=document.createElement('button'),text=()=>knopf.textContent=an?'Sound: an':'Sound: aus';
+knopf.onclick=()=>{an=!an;try{localStorage.setItem('klang',an?'1':'0')}catch(e){}if(aus)aus.gain.value=an?.9:0;text()};text();($('menu').querySelector('details')||$('menu')).append(knopf);
+(function lauf(){
+ requestAnimationFrame(lauf);if(!ac||!m)return;
+ const t=ac.currentTime,faehrt=!document.hidden&&['menu','shop','werkstatt','rang','strecken','ergebnis'].every(i=>!$(i)||$(i).hidden);
+ const setz=(p,w,z=.05)=>p.setTargetAtTime(w,t,z);
+ const v=Math.abs(car.v),gas=faehrt&&keys.g&&!done?1:0,g=Math.max(0,Math.min(4,car.g||0)),TOP=[0,76,139,208,278,352];
+ let dreh=Math.max(0,Math.min(1.1,(v-TOP[g]*.65)/(TOP[g+1]-TOP[g]*.65)));
+ if(car.spin&&gas)dreh=Math.min(1.1,dreh+car.spin*.35); // durchdrehende Reifen
+ const hz=30+dreh*120+g*5;
+ setz(m.motor.s.playbackRate,hz/40,car.shift>0?.02:.05);
+ setz(m.motor.f.frequency,500+dreh*1800+gas*900,.08);
+ setz(m.motor.g.gain,faehrt?(gas?.42:.22)*(car.shift>0?.45:1):0,.04);
+ setz(m.ansaug.f.frequency,hz*9);setz(m.ansaug.g.gain,gas*(.02+dreh*.07));
+ const typ=faehrt&&v>12?boden(idx).n[0]:'',[f,l]={Asphalt:[500,.05],Schotter:[1700,.3],Schlamm:[300,.3],Sand:[900,.22],Schnee:[2600,.13],Eis:[5200,.05]}[typ]||[900,0];
+ setz(m.roll.f.frequency,f,.1);setz(m.roll.g.gain,l*Math.min(1,v/180),.08);
+ const quer=Math.abs(Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va))),rutsch=Math.max(Math.min(1,(quer-.08)*4),keys.b&&v>110?.6:0);
+ setz(m.quietsch.f.frequency,900+v*1.4+Math.random()*120,.03);setz(m.quietsch.g.gain,typ==='Asphalt'?Math.max(0,rutsch)*.55:0,.05);
+ setz(m.wind.f.frequency,300+v*4,.2);setz(m.wind.g.gain,faehrt?Math.pow(Math.min(1,v/330),2)*.3:0,.2);
+ if(faehrt){
+  if(g!==alterGang&&v>30){zisch(260,90,.12,.5);if(g>alterGang)spiel(90,0,.1,.25,'sine',45)}
+  if(warGas&&!gas&&dreh>.45)zisch(5000,1200,.35,.16,.8); // Turbo bläst ab
+  if(vAlt-car.v>1&&vAlt>60&&!keys.b&&car.v>vAlt*.9&&car.v<vAlt*.985&&t-stoss>.35){stoss=t;spiel(110,0,.2,.45,'sine',40);zisch(800,150,.18,.4)}
+  if(boost>0&&!warBoost){zisch(300,4500,.9,.45);spiel(90,0,.7,.2,'sawtooth',380)}
+ }
+ if(done&&!warFertig)[523,659,784,1047].forEach((h,i)=>spiel(h,i*.12,i<3?.18:.6,.18,'triangle'));
+ alterGang=g;warGas=!!gas;warBoost=boost>0;warFertig=done;vAlt=car.v;
+})();
 })();
 </script>
 </body>
