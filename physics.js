@@ -22,10 +22,15 @@ function physicsStep(dt){
  // Längere, nachvollziehbare Übersetzung: Gang 1 zieht kräftig an,
  // ab Gang 2 fällt die Zugkraft stufenweise ab. So schießt das Auto
  // nicht innerhalb weniger Sekunden auf Höchstgeschwindigkeit.
- const TOP=[72,132,198,265,335].map(v=>v*AUTOS[autoNr][3]*(hat(7)?1.06:1)*(hat(4)?1.03:1));
- const ZUG=[118,76,53,37,26].map(v=>v*AUTOS[autoNr][4]*motor);
+ const TOP=[72,132,198,265,335].map(v=>v*1.05*AUTOS[autoNr][3]*(hat(7)?1.06:1)*(hat(4)?1.03:1));
+ const ZUG=[118,76,53,37,26].map(v=>v*1.05*AUTOS[autoNr][4]*motor);
  const gas=keys.g&&!done,brake=keys.b&&!done;
- const want=1.0*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
+ const eis=B===BODEN.eis&&!grass,vorher=car.v;
+ // Durchdrehende Reifen laden sich auf Eis auf; auf griffigem Belag gibt das einen kleinen Schub.
+ if(eis){if(gas&&car.v>20)car.spin=Math.min(1,(car.spin||0)+dt*.8)}
+ else{if(!grass&&car.spin>.25&&gas)car.schubRest=car.spin*40;car.spin=0}
+ if(grass)car.schubRest=0;
+ const want=.5*(typeof keys.x==='number'?keys.x:(keys.r?1:0)-(keys.l?1:0));
  const steps=Math.max(1,Math.ceil(dt/(1/120))),h=dt/steps;
  for(let j=0;j<steps;j++){
   const speed=Math.abs(car.v),gear=Math.max(0,Math.min(4,car.g));
@@ -37,7 +42,7 @@ function physicsStep(dt){
   const currentRpm=speed/TOP[car.g];
   if(gas&&!car.shift&&currentRpm<1.04){
    const torque=(.72+.28*Math.sin(Math.PI*Math.min(1,.12+currentRpm*.82)));
-   car.v+=ZUG[car.g]*torque*h;
+   car.v+=ZUG[car.g]*torque*(eis?.55:1)*h; // auf Eis drehen die Reifen durch
   }
   // Bremse: erst bis zum Stillstand abbremsen, bei weiter gehaltenem Knopf rückwärts fahren.
   if(brake){
@@ -52,7 +57,8 @@ function physicsStep(dt){
    car.v=Math.min(0,car.v+24*h);
   }
   // Luftwiderstand wächst quadratisch, Rollwiderstand bleibt auch ohne Gas spürbar.
-  const aero=.00042*speed*speed,rolling=gas?5:19;
+  if(car.schubRest>0){const x=Math.min(car.schubRest,80*h);car.v+=x;car.schubRest-=x}
+  const aero=.00042*speed*speed,rolling=eis?(gas?4:5):gas?5:19;
   const coast=aero+rolling+(grass?28:0)+(!hat(9)?B.zug*speed*1.7:0);
   if(!brake&&speed>0.01){
    const drag=Math.min(speed,coast*h);
@@ -63,9 +69,10 @@ function physicsStep(dt){
   const steeringLoad=Math.abs(car.st)*speed;
   if(speed>45)car.v*=Math.exp(-.000018*steeringLoad*(hat(4)?.45:hat(3)?.7:1)*h);
   car.v=Math.max(-45,Math.min(TOP[4]*1.12,car.v));
+  if(grass&&vorher>60&&car.v>vorher)car.v=vorher; // Seitenstreifen beschleunigt nie
 
   // Lenkung baut sich mit realistischer Trägheit auf und zentriert sich selbst.
-  const steerRate=(!want||want*car.st<0?18:13);
+  const steerRate=(want*car.st<0?20:!want?10:7);
   car.st+=Math.max(-steerRate*h,Math.min(steerRate*h,want-car.st));
   const forward=Math.max(0,speed);
   // Bei hoher Geschwindigkeit wird der Lenkwinkel kleiner, damit das Auto stabil bleibt.
@@ -75,7 +82,7 @@ function physicsStep(dt){
   // Die Lenkung bleibt auch bei hohem Tempo wirksam. Die alte
   // Geschwindigkeitsdämpfung hat den Lenkeffekt bei Topspeed zu stark reduziert.
   const steeringAuthority=1/(1+forward/2600);
-  const yawRate=car.st*(1.05+forward*.0095)*1.16*steeringAuthority*(.82+.18*surfaceGrip);
+  const yawRate=car.st*(1.05+forward*.0095)*1.16*steeringAuthority*(.82+.18*surfaceGrip)*(grass?1:B===BODEN.asphalt?1.2:1);
   // Erst bei wirklich starkem Querlast-Überschuss sanft begrenzen.
   const gripLimit=(3.7+surfaceGrip*1.25)*(hat(5)?1.12:1);
   const yawDamping=1/(1+Math.max(0,Math.abs(yawRate)-gripLimit)*.07);
@@ -83,7 +90,8 @@ function physicsStep(dt){
   // Seitliche Reifenkräfte ziehen die Bewegungsrichtung zur Fahrzeugrichtung.
   // Auf Eis/Schnee dauert das deutlich länger: kontrollierbares Driften entsteht.
   const slip=Math.atan2(Math.sin(car.a-car.va),Math.cos(car.a-car.va));
-  const lateralResponse=(2.2+surfaceGrip*9.5)*(brake?.9:1);
+  // Eis rutscht stark (ohne Gas noch mehr); mit dem Tempo sinkt die Haftung überall
+  const lateralResponse=(eis?(gas?1.3:.8):2.2+surfaceGrip*9.5)*(brake?.6:1)/(1+Math.max(0,speed-130)/200);
   const gripStep=1-Math.exp(-lateralResponse*h);
   car.va+=slip*gripStep;
   // Querkräfte und Drift kosten Geschwindigkeit; Gegenlenken kann den Drift stabilisieren.
